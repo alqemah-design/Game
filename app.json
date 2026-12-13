@@ -45,7 +45,8 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
-      "allowBackup": true
+      "allowBackup": true,
+      "versionCode": 1
     },
     "plugins": [
       "expo-router",

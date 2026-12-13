@@ -41,25 +41,35 @@ shot() { # $1 = name
   echo "===SHOT-BEGIN $1==="; base64 -w 100 "$1.png"; echo "===SHOT-END $1==="
 }
 alive() { adb shell pidof "$PKG" >/dev/null || fail "app is not running (crash?) at: $1"; }
+wait_for() { # wait until $1 is on screen (emulators can be slow on a cold start)
+  local t0=$SECONDS
+  while (( SECONDS - t0 < ${2:-90} )); do
+    dump; grep -q "$1" ui.xml && { sleep 2; return 0; }
+    adb shell pidof "$PKG" >/dev/null || fail "app is not running while waiting for '$1'"
+    sleep 3
+  done
+  fail "'$1' did not appear within ${2:-90}s"
+}
 
 adb install -r "$APK" || fail "install failed"
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
-sleep 25; alive "launch"
+wait_for "اكتب اسمك هنا" 120; alive "launch"
+echo "startup to welcome screen: ${SECONDS}s since script start"
 echo "== WELCOME: $(texts)"; shot welcome
 
 tap "اكتب اسمك هنا" 2; adb shell input text "Sara"; sleep 1; adb shell input keyevent 111; sleep 1
-tap "هيا نلعب" 6; alive "after creating the child"
+tap "هيا نلعب" 2; wait_for "ملصقاتي"; alive "after creating the child"
 echo "== HOME: $(texts)"; shot home
 
-tap "مطابقة الأشكال" 6; alive "opening a game"
+tap "مطابقة الأشكال" 2; wait_for "أعد الشرح"; alive "opening a game"
 echo "== GAME INTRO: $(texts)"; shot intro
-tap "هيا نلعب" 4; alive "starting the game"
+tap "هيا نلعب" 2; wait_for "اختر شكلاً ثم ضعه في مكانه"; alive "starting the game"
 echo "== GAME BOARD: $(texts)"; shot board
 
 adb shell input keyevent 4; sleep 3; alive "back to home"
 adb shell am force-stop "$PKG"; sleep 2
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; alive "relaunch"
+adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null; wait_for "ملصقاتي" 120; alive "relaunch"
 echo "== AFTER RELAUNCH (should be Home with Sara, not the welcome screen): $(texts)"
 texts | grep -q "Sara" || fail "child profile was not kept after a restart"
 

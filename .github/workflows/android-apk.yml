@@ -53,10 +53,20 @@ jobs:
       - name: Check APK (identity, size, no forbidden permissions for a kids app)
         run: bash .github/scripts/apk-check.sh out/*.apk
 
+      - name: Phone-only APK (drop the emulator's x86_64 code, re-sign) – about half the download
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          SRC=$(ls out/*.apk); PHONE="phone/brain-games-phone-${GITHUB_SHA::7}.apk"
+          mkdir -p phone && cp "$SRC" tmp.apk
+          zip -q -d tmp.apk 'lib/x86_64/*' 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.MF' || true
+          "$BT/zipalign" -f -p 4 tmp.apk aligned.apk
+          "$BT/apksigner" sign --ks android/app/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out "$PHONE" aligned.apk
+          "$BT/apksigner" verify "$PHONE" && ls -la phone
+
       - uses: actions/upload-artifact@v4
         with:
-          name: brain-games-apk-${{ github.sha }}
-          path: out/*.apk
+          name: brain-games-phone-apk-${{ github.sha }}
+          path: phone/*.apk
           retention-days: 30
 
       - name: Enable KVM (hardware acceleration for the emulator)

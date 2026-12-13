@@ -1,3 +1,4 @@
+import { useEnter } from '@/ui/motion';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '@/ui/components/Text';
@@ -16,6 +17,7 @@ import { Owl } from '@/ui/components/Owl';
 
 /** First launch / new child. No e-mail, no password – just a name and a face. */
 export default function Welcome() {
+  const enter = useEnter();
   const { t: tr } = useI18n();
   const t = useTheme();
   const addProfile = useProgress((s) => s.addProfile);
@@ -34,8 +36,8 @@ export default function Welcome() {
     <Screen edges={['top', 'bottom', 'left', 'right']} scenery="#86EFAC">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
         <Animated.View entering={BounceIn.duration(900)}><Owl size={96} mood="wave" /></Animated.View>
-        <Animated.Text entering={FadeInDown.delay(200)} style={[font.title, { color: t.text }]}>{tr('app.name')}</Animated.Text>
-        <Animated.View entering={FadeInDown.delay(400)} style={{ alignItems: 'center' }}>
+        <Animated.Text entering={enter(FadeInDown.delay(200))} style={[font.title, { color: t.text }]}>{tr('app.name')}</Animated.Text>
+        <Animated.View entering={enter(FadeInDown.delay(400))} style={{ alignItems: 'center' }}>
           <AvatarView avatar={avatar} size={140} />
           <View style={styles.kinds}>
             {AVATAR_KINDS.map((k) => (
@@ -56,7 +58,7 @@ export default function Welcome() {
             ))}
           </View>
         </Animated.View>
-        <Animated.View entering={FadeInDown.delay(600)} style={{ alignSelf: 'stretch' }}>
+        <Animated.View entering={enter(FadeInDown.delay(600))} style={{ alignSelf: 'stretch' }}>
           <Text style={[font.body, { color: t.textMuted, textAlign: 'center', marginBottom: 8 }]}>{tr('welcome.whatsYourName')}</Text>
           <TextInput
             value={name}

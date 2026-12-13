@@ -1,3 +1,4 @@
+import { useEnter } from '@/ui/motion';
 import { useEffect } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/Text';
@@ -12,6 +13,7 @@ import { font, radius, raised, useTheme } from '../theme/theme';
 
 /** Bumi the owl explains a game out loud – shown on the first visit and from the "?" button. */
 export function GameIntro({ visible, meta, onClose }: { visible: boolean; meta: GameMeta; onClose: () => void }) {
+  const enter = useEnter();
   const t = useTheme();
   const { t: tr, lang } = useI18n();
   const howTo = tr(`games.${meta.id}.howTo`);
@@ -31,7 +33,7 @@ export function GameIntro({ visible, meta, onClose }: { visible: boolean; meta: 
           </View>
           <View style={styles.row}>
             <Owl size={110} mood="wave" />
-            <Animated.View entering={FadeInDown.delay(250)} style={[styles.bubble, { backgroundColor: t.cardAlt }]}>
+            <Animated.View entering={enter(FadeInDown.delay(250))} style={[styles.bubble, { backgroundColor: t.cardAlt }]}>
               <Text style={[font.body, { color: t.text, lineHeight: 28 }]}>{howTo}</Text>
               <View style={[styles.tail, { borderTopColor: t.cardAlt }]} />
             </Animated.View>

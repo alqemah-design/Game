@@ -1,3 +1,4 @@
+import { useEnter } from '@/ui/motion';
 import { useEffect } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/Text';
@@ -24,6 +25,7 @@ type Props = {
 
 /** Big glossy star on a slowly turning burst of light. */
 function StarBurst() {
+  const enter = useEnter();
   const spin = useSharedValue(0);
   const reduce = useReducedMotion();
   useEffect(() => {
@@ -45,7 +47,7 @@ function StarBurst() {
           </G>
         </Svg>
       </Animated.View>
-      <Animated.View entering={ZoomIn.springify().damping(8).delay(150)}>
+      <Animated.View entering={enter(ZoomIn.springify().damping(8).delay(150))}>
         <Svg width={110} height={110} viewBox="0 0 100 100">
           <Defs>
             <RadialGradient id="sb-star" cx="0.4" cy="0.3" r="0.75"><Stop offset="0" stopColor="#FFFBEB" /><Stop offset="0.45" stopColor="#FACC15" /><Stop offset="1" stopColor="#D97706" /></RadialGradient>
@@ -62,6 +64,7 @@ function StarBurst() {
 
 
 export function SuccessModal({ visible, level, points, perfect, events, effects, onNext, onReplay, onHome }: Props) {
+  const enter = useEnter();
   const t = useTheme();
   const { t: tr } = useI18n();
   useEffect(() => {
@@ -81,7 +84,7 @@ export function SuccessModal({ visible, level, points, perfect, events, effects,
             <Text style={[font.body, { color: t.textMuted, marginTop: 4 }]}>{tr('success.completed', { level })}</Text>
             <View style={styles.starsRow} accessibilityLabel={tr('success.starsOf3', { count: events.stars ?? 1 })}>
               {[0, 1, 2].map((i) => (
-                <Animated.View key={i} entering={ZoomIn.delay(350 + i * 220).springify().damping(9)}>
+                <Animated.View key={i} entering={enter(ZoomIn.delay(350 + i * 220).springify().damping(9))}>
                   <Svg width={i === 1 ? 54 : 44} height={i === 1 ? 54 : 44} viewBox="0 0 100 100">
                     <Path d="M50 4 L62.5 36 L96 37.5 L69.5 58.5 L79 91 L50 72 L21 91 L30.5 58.5 L4 37.5 L37.5 36 Z"
                       fill={i < (events.stars ?? 1) ? '#FACC15' : t.border} stroke={i < (events.stars ?? 1) ? '#B45309' : 'rgba(0,0,0,0.15)'} strokeWidth="5" strokeLinejoin="round" />
@@ -98,13 +101,13 @@ export function SuccessModal({ visible, level, points, perfect, events, effects,
             {events.adapted === 'repeat' && <Text style={[font.body, { color: t.text, textAlign: 'center' }]}>{tr('success.repeat')}</Text>}
 
             {events.stickers.map((s) => (
-              <Animated.View key={s.points} entering={FadeInUp.delay(500)} style={[styles.reward, { backgroundColor: t.hintBg }]}>
+              <Animated.View key={s.points} entering={enter(FadeInUp.delay(500))} style={[styles.reward, { backgroundColor: t.hintBg }]}>
                 <Text style={{ fontSize: 44 }}>{s.emoji}</Text>
                 <Text style={[font.body, { color: t.text }]}>{tr('success.newSticker', { name: tr(`stickers.s${s.points}` as TKey) })}</Text>
               </Animated.View>
             ))}
             {events.achievements.map((a) => (
-              <Animated.View key={a.id} entering={FadeInUp.delay(700)} style={[styles.reward, { backgroundColor: t.successBg }]}>
+              <Animated.View key={a.id} entering={enter(FadeInUp.delay(700))} style={[styles.reward, { backgroundColor: t.successBg }]}>
                 <Text style={{ fontSize: 40 }}>{a.emoji}</Text>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={[font.body, { color: t.text }]}>{tr('success.achievement', { title: tr(`achievements.${a.id}.title` as TKey) })}</Text>

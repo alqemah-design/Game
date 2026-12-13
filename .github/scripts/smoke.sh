@@ -41,6 +41,32 @@ PY
   [ -n "$xy" ] || fail "could not find '$1' on screen"
   adb shell input tap $xy; sleep "${2:-3}"
 }
+tap_exact() { # tap the element whose content-desc is exactly $1
+  dump
+  local xy; xy=$(python3 - "$1" <<'PY'
+import re, sys, html
+want = sys.argv[1]
+x = open('ui.xml', encoding='utf-8').read()
+for node in re.findall(r'<node [^>]*>', x):
+    d = re.search(r'content-desc="([^"]*)"', node)
+    if d and html.unescape(d.group(1)) == want:
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+        x1, y1, x2, y2 = map(int, b.groups()); print((x1 + x2) // 2, (y1 + y2) // 2); break
+PY
+)
+  [ -n "$xy" ] || fail "could not find exactly '$1'"
+  adb shell input tap $xy; sleep "${2:-1}"
+}
+pieces() { # shape pieces still to place ("نجمة، أخضر"), i.e. labels with a comma that are not slots
+  dump; python3 - <<'PY'
+import re, html
+x = open('ui.xml', encoding='utf-8').read()
+labels = [html.unescape(d) for d in re.findall(r'content-desc="([^"]*)"', x)]
+slots = {l.split(': ', 1)[1] for l in labels if l.startswith('مكان الشكل: ')}
+for l in labels:
+    if '، ' in l and ':' not in l and l in slots: print(l)
+PY
+}
 shot() { # $1 = name
   adb exec-out screencap -p > "$1.png"
   if command -v convert >/dev/null; then convert "$1.png" -resize 360x "$1.s.png" && mv "$1.s.png" "$1.png"; fi
@@ -70,8 +96,22 @@ echo "== HOME: $(texts)"; shot home
 
 tap "مطابقة الأشكال" 2; wait_for "أعد الشرح"; alive "opening a game"
 echo "== GAME INTRO: $(texts)"; shot intro
+grep -q "ثم المس مكانه" ui.xml || fail "the owl's instructions are not visible on the intro"
 tap "هيا نلعب" 2; wait_for "اختر شكلاً ثم ضعه في مكانه"; alive "starting the game"
 echo "== GAME BOARD: $(texts)"; shot board
+
+# Play the whole first level (3 rounds): tap each piece, then its matching slot.
+for round in 1 2 3; do
+  for i in 1 2 3 4 5 6 7 8; do
+    p=$(pieces | head -1); [ -z "$p" ] && break
+    tap_exact "$p" 1; tap_exact "مكان الشكل: $p" 1
+  done
+  sleep 2; alive "round $round"
+done
+wait_for "أكملت المستوى" 20
+echo "== LEVEL COMPLETE: $(texts)"; shot success
+grep -q "من 3 نجوم" ui.xml || fail "stars are not visible on the success screen"
+tap "المستوى التالي" 3; alive "next level"
 
 adb shell input keyevent 4; sleep 3; alive "back to home"
 adb shell am force-stop "$PKG"; sleep 2

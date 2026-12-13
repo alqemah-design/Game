@@ -1,3 +1,4 @@
+import { useEnter } from '@/ui/motion';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/components/Text';
@@ -42,6 +43,7 @@ function HeroCard({ game, kicker, note }: { game: GameMeta; kicker: string; note
 }
 
 export default function Home() {
+  const enter = useEnter();
   const { t: tr } = useI18n();
   const t = useTheme();
   const p = useActiveProfile()!;
@@ -103,7 +105,7 @@ export default function Home() {
               {GAMES.filter((g) => g.ages === band).map((g, i) => {
                 const level = p.games[g.id]?.level ?? 1;
                 return (
-                  <Animated.View key={g.id} entering={FadeInUp.delay(bi * 120 + i * 50)} style={{ width: `${100 / cols}%`, padding: 6 }}>
+                  <Animated.View key={g.id} entering={enter(FadeInUp.delay(bi * 120 + i * 50))} style={{ width: `${100 / cols}%`, padding: 6 }}>
                     <Pressy
                       onPress={() => openGame(g.id)}
                       accessibilityLabel={tr('home.cardLabel', { title: tr(`games.${g.id}.title`), level })}

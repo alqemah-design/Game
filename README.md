@@ -27,6 +27,14 @@ npx eas-cli@latest build --profile production --platform all    # للمتاجر
 npx eas-cli@latest submit --platform ios|android
 ```
 
+### نسخة تجريبية لهاتف أندرويد (بدون حساب Expo)
+
+كل تعديل على التطبيق يبني تلقائيًا ملف APK قابلًا للتثبيت على GitHub: **Actions ← Android test APK ← آخر تشغيل ناجح ← Artifacts**.
+خطوات التثبيت وقائمة ما يجب تجربته في [`docs/DEVICE-TESTING.md`](docs/DEVICE-TESTING.md).
+ويمكن تشغيل البناء يدويًا من زر **Run workflow** في نفس الصفحة.
+
+وثائق النشر: [`docs/PRIVACY.md`](docs/PRIVACY.md) (سياسة الخصوصية بالعربية والإنجليزية)، و[`docs/STORE-LISTING.md`](docs/STORE-LISTING.md) (نصوص المتجرين وإجابات نماذج الخصوصية).
+
 > مجلدا `ios/` و`android/` يُولَّدان تلقائيًا (Continuous Native Generation) — لا تعدّلهما يدويًا؛ كل الإعدادات في `app.json`.
 
 ## البنية

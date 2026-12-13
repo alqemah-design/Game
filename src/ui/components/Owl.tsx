@@ -1,15 +1,17 @@
 import { useEffect } from 'react';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 /** "بومي" the owl – the app's guide. Gently bobs; `mood` changes the eyes and wings. */
 export function Owl({ size = 120, mood = 'happy', still = false }: { size?: number; mood?: 'happy' | 'wave' | 'think'; still?: boolean }) {
   const bob = useSharedValue(0);
+  // Endless motion is skipped when the system asks for reduced motion (accessibility, battery).
+  const reduce = useReducedMotion();
   useEffect(() => {
-    if (still) return;
+    if (still || reduce) return;
     bob.set(withRepeat(withSequence(withTiming(-5, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 900, easing: Easing.inOut(Easing.quad) })), -1));
     return () => cancelAnimation(bob);
-  }, [bob, still]);
+  }, [bob, still, reduce]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value }] }));
 
   return (

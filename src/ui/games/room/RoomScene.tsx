@@ -2,7 +2,7 @@ import { memo, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/Text';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
-import Animated, { Easing, FadeIn, ZoomIn, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, ZoomIn, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { ROOM_SPOTS, roomItem } from '@/domain/games/newGames';
 import { useI18n } from '@/i18n';
 import { Pressy } from '../../components/Pressy';
@@ -106,10 +106,12 @@ function ItemShadow({ k, spot }: { k: number; spot: number }) {
 
 function Pulse({ children }: { children: React.ReactNode }) {
   const v = useSharedValue(1);
+  const reduce = useReducedMotion();
   useEffect(() => {
+    if (reduce) return;
     v.set(withRepeat(withTiming(1.25, { duration: 500, easing: Easing.inOut(Easing.quad) }), -1, true));
     return () => cancelAnimation(v);
-  }, [v]);
+  }, [v, reduce]);
   const st = useAnimatedStyle(() => ({ transform: [{ scale: v.value }] }));
   return <Animated.View style={st}>{children}</Animated.View>;
 }

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/Text';
 import Animated, {
-  FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming, cancelAnimation, Easing,
+  FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming, cancelAnimation, Easing,
 } from 'react-native-reanimated';
 import type { ChoiceRound, GameSettings } from '@/domain/types';
 import type { Rng } from '@/domain/rng';
@@ -98,11 +98,12 @@ export function OptionTile({ state, children, onPress, width, height, label }: {
   const t = useTheme();
   const x = useSharedValue(0);
   const pulse = useSharedValue(1);
+  const reduce = useReducedMotion();
   useEffect(() => {
     if (state === 'wrong') x.set(withSequence(withTiming(-10, { duration: 50 }), withTiming(10, { duration: 70 }), withTiming(-6, { duration: 60 }), withTiming(0, { duration: 50 })));
-    if (state === 'hint') pulse.set(withRepeat(withTiming(1.06, { duration: 500, easing: Easing.inOut(Easing.quad) }), -1, true));
+    if (state === 'hint' && !reduce) pulse.set(withRepeat(withTiming(1.06, { duration: 500, easing: Easing.inOut(Easing.quad) }), -1, true));
     else { cancelAnimation(pulse); pulse.set(withTiming(1)); }
-  }, [state, x, pulse]);
+  }, [state, x, pulse, reduce]);
   const anim = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scale: pulse.value }] }));
   const bg = state === 'correct' ? t.successBg : state === 'hint' ? t.hintBg : t.card;
   const edge = state === 'correct' ? t.success : state === 'hint' ? t.hint : t.edge;

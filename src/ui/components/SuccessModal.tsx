@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/Text';
-import Animated, { Easing, FadeInUp, ZoomIn, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInUp, ZoomIn, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { ProgressEvents } from '@/domain/progress';
 import { play } from '@/audio/sfx';
@@ -25,10 +25,12 @@ type Props = {
 /** Big glossy star on a slowly turning burst of light. */
 function StarBurst() {
   const spin = useSharedValue(0);
+  const reduce = useReducedMotion();
   useEffect(() => {
+    if (reduce) return;
     spin.set(withRepeat(withTiming(360, { duration: 9000, easing: Easing.linear }), -1));
     return () => cancelAnimation(spin);
-  }, [spin]);
+  }, [spin, reduce]);
   const rays = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
   return (
     <View style={styles.burst}>

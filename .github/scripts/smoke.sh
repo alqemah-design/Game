@@ -4,7 +4,13 @@
 set -uo pipefail
 APK=$(ls out/*.apk | head -1)
 PKG=com.alqemah.kidsbrain
-fail() { echo "::error::$1"; adb logcat -d -s ReactNativeJS:V AndroidRuntime:E ExpoModulesCore:E | tail -150; exit 1; }
+fail() {
+  echo "::error::$1"
+  echo "== uiautomator says:"; adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tail -3
+  echo "== accessibility animation scales:"; adb shell settings get global animator_duration_scale
+  shot failure
+  adb logcat -d -s ReactNativeJS:V AndroidRuntime:E ExpoModulesCore:E | tail -150; exit 1
+}
 
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null; }
 texts() { dump; python3 - <<'PY'

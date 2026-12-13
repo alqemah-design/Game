@@ -78,7 +78,7 @@ export default function Home() {
           </View>
           <Pressy onPress={() => setGate(true)} accessibilityLabel={tr('home.parentSettings')} style={[styles.gear, { backgroundColor: t.card }]}>
             <Text style={{ fontSize: 26 }}>⚙️</Text>
-            {hasArabic === false && <View style={styles.alertDot} accessibilityLabel={tr('home.parentAlert')} />}
+            {hasArabic === false && <View style={styles.alertDot} accessible accessibilityLabel={tr('home.parentAlert')} />}
           </Pressy>
         </View>
 

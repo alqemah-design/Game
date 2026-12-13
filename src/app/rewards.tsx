@@ -21,7 +21,7 @@ export default function Rewards() {
           {STICKERS.map((s) => {
             const has = p.points >= s.points;
             return (
-              <View key={s.points} style={[styles.sticker, raised(t, has ? t.hintBg : t.card)]} accessibilityLabel={has ? tr(`stickers.s${s.points}` as TKey) : tr('rewards.lockedUntil', { points: s.points })}>
+              <View key={s.points} style={[styles.sticker, raised(t, has ? t.hintBg : t.card)]} accessible accessibilityLabel={has ? tr(`stickers.s${s.points}` as TKey) : tr('rewards.lockedUntil', { points: s.points })}>
                 <Text style={{ fontSize: 40, opacity: has ? 1 : 0.13 }}>{s.emoji}</Text>
                 <Text style={[font.small, { color: has ? t.text : t.textMuted, fontSize: 11 }]}>{has ? tr(`stickers.s${s.points}` as TKey) : `${s.points} 💎`}</Text>
               </View>

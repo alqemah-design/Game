@@ -82,7 +82,7 @@ export function SuccessModal({ visible, level, points, perfect, events, effects,
             <StarBurst />
             <Text style={[font.title, { color: t.text }]}>{tr(`success.cheers.c${(level % 5) as 0 | 1 | 2 | 3 | 4}`)}</Text>
             <Text style={[font.body, { color: t.textMuted, marginTop: 4 }]}>{tr('success.completed', { level })}</Text>
-            <View style={styles.starsRow} accessibilityLabel={tr('success.starsOf3', { count: events.stars ?? 1 })}>
+            <View style={styles.starsRow} accessible accessibilityLabel={tr('success.starsOf3', { count: events.stars ?? 1 })}>
               {[0, 1, 2].map((i) => (
                 <Animated.View key={i} entering={enter(ZoomIn.delay(350 + i * 220).springify().damping(9))}>
                   <Svg width={i === 1 ? 54 : 44} height={i === 1 ? 54 : 44} viewBox="0 0 100 100">

@@ -177,7 +177,7 @@ function Dot({ filled, track }: { filled: boolean; color: string; track: string 
 function RoundDots({ total, done, color, track }: { total: number; done: number; color: string; track: string }) {
   const { t } = useI18n();
   return (
-    <View style={styles.dots} accessibilityLabel={t('game.roundOf', { n: Math.min(done + 1, total), total })}>
+    <View style={styles.dots} accessible accessibilityLabel={t('game.roundOf', { n: Math.min(done + 1, total), total })}>
       {Array.from({ length: total }, (_, i) => <Dot key={i} filled={i < done} color={color} track={track} />)}
     </View>
   );

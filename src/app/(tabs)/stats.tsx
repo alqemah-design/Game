@@ -51,7 +51,7 @@ export default function Stats() {
           <Text style={[font.body, { color: t.text, marginBottom: 12 }]}>{tr('stats.thisWeek')}</Text>
           <View style={styles.chart}>
             {week.map((d, i) => (
-              <View key={i} style={styles.col} accessibilityLabel={tr('stats.dayLevels', { day: d.label, count: d.levels })}>
+              <View key={i} style={styles.col} accessible accessibilityLabel={tr('stats.dayLevels', { day: d.label, count: d.levels })}>
                 <Text style={[font.small, { color: t.textMuted }]}>{d.levels || ''}</Text>
                 <View style={[styles.barTrack, { backgroundColor: t.border }]}>
                   <View style={{ height: `${(d.levels / maxLevels) * 100}%`, backgroundColor: i === 6 ? t.primary : t.hint, borderRadius: 6 }} />

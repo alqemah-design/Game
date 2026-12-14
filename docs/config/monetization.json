@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "mode": "allFree",
+  "freeCount": 8,
+  "freeGames": [],
+  "plans": [
+    { "id": "monthly", "productId": "kidsbrain.premium.monthly", "label": { "ar": "شهري", "en": "Monthly" }, "priceLabel": { "ar": "١٤٫٩٩ ر.س / شهر", "en": "SAR 14.99 / month" } },
+    { "id": "yearly", "productId": "kidsbrain.premium.yearly", "label": { "ar": "سنوي (وفّر ٤٥٪)", "en": "Yearly (save 45%)" }, "priceLabel": { "ar": "٩٩ ر.س / سنة", "en": "SAR 99 / year" }, "highlight": true }
+  ],
+  "updatedAt": "2026-12-14T00:00:00Z"
+}

@@ -5,7 +5,12 @@ import { router } from 'expo-router';
 import { ALPHABET } from '@/domain/content/englishWords';
 import type { Difficulty, MathOp } from '@/domain/types';
 import { useActiveProfile, useProgress } from '@/data/progressStore';
-import { clearParentPass, hasParentPass } from '@/data/parentGate';
+import { clearParentPass, hasParentPass, issueParentPass } from '@/data/parentGate';
+import { useMonetization } from '@/data/monetizationStore';
+import { refreshConfig } from '@/data/remoteConfig';
+import { cancelTestSubscription } from '@/data/purchases';
+import { freeGames, paywallActive } from '@/domain/monetization';
+import { GAMES } from '@/domain/games/catalog';
 import { ParentalGate } from '@/ui/components/ParentalGate';
 import { goBack } from '@/ui/nav';
 import { useI18n, type LanguagePref } from '@/i18n';
@@ -90,6 +95,32 @@ function WeeklyReportCard() {
   );
 }
 
+/** Freemium status for parents: what is free, the subscription, and manual refresh of the settings. */
+function SubscriptionSection() {
+  const t = useTheme();
+  const { t: tr, lang } = useI18n();
+  const { config, fetchedAt, subscription } = useMonetization();
+  const [busy, setBusy] = useState(false);
+  const free = freeGames(config).size;
+  const total = GAMES.length;
+  const when = fetchedAt ? new Date(fetchedAt).toLocaleString(lang === 'ar' ? 'ar' : 'en') : tr('premium.never');
+  return (
+    <Section title={tr('premium.section')}>
+      <Text style={[font.body, { color: t.text }]}>{paywallActive(config) ? tr('premium.someFree', { free, total }) : tr('premium.allFree')}</Text>
+      <Text style={[font.body, { color: subscription.active ? t.success : t.textMuted, marginTop: 4 }]}>{tr(subscription.active ? 'premium.active' : 'premium.inactive')}</Text>
+      {paywallActive(config) && !subscription.active && (
+        <BigButton small label={tr('premium.showPlans')} icon="⭐" onPress={() => { issueParentPass(); router.push('/paywall'); }} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
+      )}
+      {subscription.active && subscription.source === 'test' && (
+        <BigButton small label={tr('premium.cancelTest')} color={t.cardAlt} textColor={t.text} onPress={cancelTestSubscription} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
+      )}
+      <Text style={[font.small, { color: t.textMuted, marginTop: 8 }]}>{tr('premium.updated', { when })}</Text>
+      <BigButton small label={busy ? '…' : tr('premium.refresh')} icon="↻" color={t.card} textColor={t.text}
+        onPress={async () => { setBusy(true); await refreshConfig(true); setBusy(false); }} style={{ marginTop: 6, alignSelf: 'flex-start' }} />
+    </Section>
+  );
+}
+
 /** Tells parents whether the device can speak Arabic, and how to fix it if not. */
 function VoiceStatus() {
   const { t: tr } = useI18n();
@@ -169,6 +200,8 @@ export default function Settings() {
         </Section>
 
         <WeeklyReportCard />
+
+        <SubscriptionSection />
 
         <Section title={tr('settings.language')}>
           <Chips<LanguagePref> options={[['ar', 'العربية'], ['en', 'English'], ['system', tr('settings.langSystem')]]} value={s.language} onPick={s.setLanguage} />

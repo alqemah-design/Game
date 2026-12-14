@@ -4,6 +4,8 @@ import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { Text } from '@/ui/components/Text';
 import { router, useFocusEffect } from 'expo-router';
 import { TimeUp } from '@/ui/components/TimeUp';
+import { LockedModal } from '@/ui/components/Locked';
+import { useAccess } from '@/ui/useAccess';
 import { useI18n, type TKey } from '@/i18n';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { GAMES, GAME_BY_ID, type AgeBand, type GameMeta } from '@/domain/games/catalog';
@@ -60,8 +62,11 @@ export default function Home() {
   // Re-read the clock each time Home comes back into view (daily limit, game of the day).
   useFocusEffect(useCallback(() => { setNow(Date.now()); }, []));
   const timeUp = minutesLeftToday(p, now) <= 0;
-  const today = GAME_BY_ID[gameOfTheDay(dayKey(now), p.id)];
-  const last = GAMES.filter((g) => (p.games[g.id]?.lastPlayedAt ?? 0) > 0 && g.id !== today.id)
+  const { isLocked, allowed } = useAccess();
+  const [lockedOpen, setLockedOpen] = useState(false);
+  const open = (id: GameId) => (isLocked(id) ? setLockedOpen(true) : openGame(id));
+  const today = GAME_BY_ID[gameOfTheDay(dayKey(now), p.id, allowed)];
+  const last = GAMES.filter((g) => (p.games[g.id]?.lastPlayedAt ?? 0) > 0 && g.id !== today.id && !isLocked(g.id))
     .sort((a, b) => (p.games[b.id]?.lastPlayedAt ?? 0) - (p.games[a.id]?.lastPlayedAt ?? 0))[0];
 
   return (
@@ -104,12 +109,13 @@ export default function Home() {
             <View style={styles.grid}>
               {GAMES.filter((g) => g.ages === band).map((g, i) => {
                 const level = p.games[g.id]?.level ?? 1;
+                const locked = isLocked(g.id);
                 return (
                   <Animated.View key={g.id} entering={enter(FadeInUp.delay(bi * 120 + i * 50))} style={{ width: `${100 / cols}%`, padding: 6 }}>
                     <Pressy
-                      onPress={() => openGame(g.id)}
-                      accessibilityLabel={tr('home.cardLabel', { title: tr(`games.${g.id}.title`), level })}
-                      style={[styles.card, { backgroundColor: g.color }]}
+                      onPress={() => open(g.id)}
+                      accessibilityLabel={locked ? tr('premium.lockedLabel', { title: tr(`games.${g.id}.title`) }) : tr('home.cardLabel', { title: tr(`games.${g.id}.title`), level })}
+                      style={[styles.card, { backgroundColor: g.color }, locked && styles.lockedCard]}
                     >
                       <View pointerEvents="none" style={styles.bubbleBig} />
                       <View pointerEvents="none" style={styles.bubbleSmall} />
@@ -117,7 +123,8 @@ export default function Home() {
                       <View style={styles.badge}><Text style={styles.cardEmoji}>{g.emoji}</Text></View>
                       <Text style={styles.cardTitle} numberOfLines={2}>{tr(`games.${g.id}.title`)}</Text>
                       <Text style={styles.cardSub} numberOfLines={1}>{tr(`games.${g.id}.subtitle`)}</Text>
-                      {g.id !== 'coloring' && <View style={styles.levelPill}><Text style={styles.levelText}>{tr('common.level', { level })}</Text></View>}
+                      {g.id !== 'coloring' && !locked && <View style={styles.levelPill}><Text style={styles.levelText}>{tr('common.level', { level })}</Text></View>}
+                      {locked && <View style={styles.lockBadge}><Text style={{ fontSize: 22 }}>{tr('premium.badge')}</Text></View>}
                     </Pressy>
                   </Animated.View>
                 );
@@ -126,6 +133,7 @@ export default function Home() {
           </View>
         ))}
       </ScrollView>
+      <LockedModal visible={lockedOpen} onClose={() => setLockedOpen(false)} />
       {timeUp && <TimeUp />}
       <ParentalGate visible={gate} onCancel={() => setGate(false)} onPass={() => { setGate(false); issueParentPass(); router.push('/settings'); }} />
     </Screen>
@@ -138,6 +146,8 @@ const styles = StyleSheet.create({
   gear: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   rewards: { marginTop: 16, borderRadius: radius.lg, padding: 16 },
   alertDot: { position: 'absolute', top: 2, end: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: '#EF4444', borderWidth: 2, borderColor: '#FFF' },
+  lockedCard: { opacity: 0.6 },
+  lockBadge: { position: 'absolute', top: 10, end: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
   heroRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
   hero: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.lg, padding: 12, overflow: 'hidden', minHeight: 84,

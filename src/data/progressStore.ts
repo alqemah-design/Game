@@ -6,6 +6,8 @@ import {
   type Artwork, type LevelResult, type Profile, type ProfileSettings, type ProgressEvents,
 } from '@/domain/progress';
 import { kvStorage, wipeStorage } from './storage';
+import { useMonetization } from './monetizationStore';
+import { freeGames } from '@/domain/monetization';
 import type { LanguagePref } from '@/i18n';
 
 /**
@@ -77,7 +79,9 @@ export const useProgress = create<State & Actions>()(
         completeLevel: (r) => {
           const p = get().activeId ? get().profiles[get().activeId!] : undefined;
           if (!p) return NO_EVENTS;
-          const { profile, events } = applyLevelComplete(p, { ...r, now: Date.now() });
+          const { config, subscription } = useMonetization.getState();
+          const dailyPool = subscription.active ? undefined : [...freeGames(config)];
+          const { profile, events } = applyLevelComplete(p, { ...r, now: Date.now(), dailyPool });
           set((s) => ({ profiles: { ...s.profiles, [p.id]: profile } }));
           return events;
         },

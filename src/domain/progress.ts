@@ -80,7 +80,11 @@ export const dayKey = (t: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export type LevelResult = { gameId: GameId; level: number; points: number; rounds: number; mistakes: number; now: number; stars?: number };
+export type LevelResult = {
+  gameId: GameId; level: number; points: number; rounds: number; mistakes: number; now: number; stars?: number;
+  /** Games the child can open (freemium); the game of the day is picked among them. */
+  dailyPool?: readonly GameId[];
+};
 export type ProgressEvents = {
   achievements: Achievement[];
   stickers: Sticker[];
@@ -94,8 +98,11 @@ export type ProgressEvents = {
 };
 
 /** Deterministic "game of the day" for a child: changes every day, same all day. */
-export function gameOfTheDay(day: string, profileId: string): GameId {
-  const pool = GAMES.filter((g) => g.id !== 'coloring');
+export function gameOfTheDay(day: string, profileId: string, allowed?: ReadonlySet<GameId>): GameId {
+  const all = GAMES.filter((g) => g.id !== 'coloring');
+  // Only from games the child can open (freemium); falls back to all games if none qualifies.
+  const pool = allowed ? all.filter((g) => allowed.has(g.id)) : all;
+  if (!pool.length) return all[0].id;
   let h = 2166136261;
   for (const ch of day + profileId) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return pool[Math.abs(h) % pool.length].id;
@@ -122,7 +129,7 @@ export function applyLevelComplete(p: Profile, r: LevelResult): { profile: Profi
   const currentStreak = perfect ? p.currentStreak + 1 : 0;
   const day = dayKey(r.now);
   const today = p.activity[day] ?? { levels: 0, points: 0 };
-  const dailyBonus = r.gameId === gameOfTheDay(day, p.id);
+  const dailyBonus = r.gameId === gameOfTheDay(day, p.id, r.dailyPool ? new Set(r.dailyPool) : undefined);
   const points = dailyBonus ? r.points * 2 : r.points;
 
   // Adaptive difficulty: two perfect levels in a row → skip one; two hard ones → play this level again.

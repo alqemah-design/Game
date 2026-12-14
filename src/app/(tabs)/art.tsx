@@ -5,6 +5,8 @@ import { COLORING_PAGES } from '@/domain/content/coloringPages';
 import { ACHIEVEMENTS, unlockedColoringPages } from '@/domain/rewards/rewards';
 import { useActiveProfile, useProgress } from '@/data/progressStore';
 import { useI18n, type TKey } from '@/i18n';
+import { useAccess } from '@/ui/useAccess';
+import { LockedScreen } from '@/ui/components/Locked';
 import { ArtThumb } from '@/ui/coloring/ArtThumb';
 import { Pressy } from '@/ui/components/Pressy';
 import { Screen } from '@/ui/components/Screen';
@@ -16,6 +18,8 @@ export default function Art() {
   const p = useActiveProfile()!;
   const deleteArtwork = useProgress((s) => s.deleteArtwork);
   const unlocked = unlockedColoringPages(p.achievements);
+  const { isLocked } = useAccess();
+  if (isLocked('coloring')) return <Screen scenery="#F9A8D4"><LockedScreen onLater={() => router.navigate('/')} /></Screen>;
 
   return (
     <Screen scenery="#F9A8D4">

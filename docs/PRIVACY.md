@@ -3,7 +3,7 @@
 **تاريخ السريان:** [يُحدَّد عند النشر]
 **جهة التواصل:** [البريد الإلكتروني للدعم]
 
-ألعاب العقل تطبيق تعليمي للأطفال من ٣ إلى ٩ سنوات. صُمّم ليعمل بالكامل على الجهاز دون أي اتصال بالإنترنت.
+ألعاب العقل تطبيق تعليمي للأطفال من ٣ إلى ٩ سنوات. يعمل على الجهاز، ولا يحتاج الإنترنت للعب.
 
 ## ما الذي يُحفظ؟
 يحفظ التطبيق **على جهازك فقط**:
@@ -14,13 +14,25 @@
 
 ## ما الذي لا نفعله
 - **لا حساب ولا تسجيل دخول**، ولا نطلب بريدًا إلكترونيًا أو رقم هاتف.
-- **لا نرسل أي بيانات** إلى خوادمنا أو لأي طرف آخر؛ التطبيق لا يتصل بالإنترنت.
-- **لا إعلانات، لا تتبع، لا تحليلات استخدام، ولا مشتريات داخل التطبيق.**
+- **لا نرسل أي بيانات** عن الطفل أو الجهاز إلى خوادمنا أو لأي طرف آخر.
+- **لا إعلانات، لا تتبع، ولا تحليلات استخدام.**
 - **لا نصل إلى** الكاميرا أو الميكروفون أو الموقع أو جهات الاتصال أو الصور.
 
 ## الأذونات
 - **الاهتزاز:** لإحساس لمس لطيف عند الإجابة (يمكن إيقافه من إعدادات الأهل).
 - **إعدادات الصوت:** لتشغيل المؤثرات الصوتية والنطق.
+
+## الاتصال بالإنترنت
+عند فتح التطبيق، وبحد أقصى مرة كل ٦ ساعات، يحمّل من خوادم GitHub ملف إعدادات عامًا صغيرًا يحدد الألعاب المجانية وخطط الاشتراك.
+- هذا طلب تحميل عادي **لا يتضمن أي معرّف أو بيانات عن الطفل أو الجهاز**.
+- كأي اتصال بالإنترنت، يرى مزوّد الاستضافة عنوان IP لحظة الطلب، وفق سياسته.
+- بدون إنترنت يعمل التطبيق بآخر إعدادات محفوظة.
+
+## الاشتراك والمشتريات
+قد تكون بعض الألعاب متاحة باشتراك.
+- يتم الشراء عبر **App Store أو Google Play** فقط، ومن خلف بوابة أبوية.
+- لا نتلقى نحن أي بيانات دفع.
+- إدارة الاشتراك وإلغاؤه من إعدادات المتجر في جهازك.
 
 ## النطق
 يستخدم التطبيق محرّك تحويل النص إلى كلام المدمج في جهازك. تتم المعالجة على الجهاز وفق إعدادات نظام التشغيل.
@@ -45,7 +57,7 @@
 **Effective date:** [set on publication]
 **Contact:** [support e-mail]
 
-Brain Games is an educational app for children aged 3–9. It is designed to work entirely on the device, without any internet connection.
+Brain Games is an educational app for children aged 3–9. It runs on the device and does not need the internet to play.
 
 ## What is stored
 **Only on your device**, the app stores:
@@ -56,13 +68,25 @@ Brain Games is an educational app for children aged 3–9. It is designed to wor
 
 ## What we do not do
 - **No account or sign-in**; we never ask for an e-mail address or phone number.
-- **We do not send any data** to our servers or to anyone else; the app does not connect to the internet.
-- **No ads, no tracking, no usage analytics, and no in-app purchases.**
+- **We do not send any data** about the child or the device to our servers or to anyone else.
+- **No ads, no tracking and no usage analytics.**
 - **No access** to the camera, microphone, location, contacts or photos.
 
 ## Permissions
 - **Vibration:** gentle haptic feedback on answers (can be switched off in parent settings).
 - **Audio settings:** to play sound effects and speech.
+
+## Internet
+When the app opens (at most once every 6 hours), it downloads a small public settings file from GitHub's servers. The file says which games are free and which subscription plans exist.
+- It is a plain download that **contains no identifier and no data about the child or the device**.
+- As with any internet request, the hosting provider sees the IP address at that moment, under its own policy.
+- Without internet, the app uses the last saved settings.
+
+## Subscription and purchases
+Some games may be available with a subscription.
+- Purchases happen only through the **App Store or Google Play**, behind a parental gate.
+- We never receive payment details.
+- Manage or cancel the subscription in your device's store settings.
 
 ## Speech
 The app uses the text-to-speech engine built into your device. Processing happens on the device under your operating system's settings.

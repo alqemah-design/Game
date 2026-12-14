@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم — ألعاب العقل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#FFF8E7; --card:#fff; --ink:#2B2140; --muted:#6B6385; --line:#EADFC8; --primary:#7C3AED; --ok:#16A34A; --okbg:#DCFCE7; --warn:#B45309; --warnbg:#FEF3C7; --bad:#DC2626; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1B1B2F; --card:#262645; --ink:#F4F1FF; --muted:#B4AED0; --line:#3B3B66; --okbg:#14532D; --warnbg:#4A3B12; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 Tajawal, system-ui, sans-serif; }
+  header { padding:20px 16px 8px; max-width:960px; margin:auto; display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:24px; margin:0; }
+  main { max-width:960px; margin:auto; padding:0 16px 48px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; border-bottom-width:5px; }
+  .card h2 { margin:0 0 10px; font-size:19px; }
+  label { display:block; font-weight:700; margin:8px 0 4px; }
+  input[type=text], input[type=password], input[type=number] { width:100%; padding:10px 12px; border:2px solid var(--line); border-radius:12px; font:inherit; background:var(--bg); color:var(--ink); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .muted { color:var(--muted); font-size:14px; }
+  button { font:inherit; font-weight:800; border:0; border-radius:999px; padding:10px 20px; cursor:pointer; background:var(--primary); color:#fff; border-bottom:4px solid rgba(0,0,0,.2); }
+  button.secondary { background:var(--line); color:var(--ink); }
+  button:disabled { opacity:.5; cursor:default; }
+  .modes { display:grid; gap:10px; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
+  .mode { border:3px solid var(--line); border-radius:16px; padding:14px; cursor:pointer; }
+  .mode.on { border-color:var(--primary); background:color-mix(in srgb, var(--primary) 10%, transparent); }
+  .mode b { display:block; font-size:17px; }
+  .games { display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); }
+  .game { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:12px; border:2px solid var(--line); }
+  .game.free { background:var(--okbg); border-color:var(--ok); }
+  .game.locked { opacity:.65; }
+  .game .em { font-size:22px; width:30px; text-align:center; }
+  .game .st { margin-inline-start:auto; font-size:13px; font-weight:800; }
+  .band { font-weight:800; margin:12px 0 6px; }
+  .plans { display:grid; gap:10px; }
+  .plan { border:2px solid var(--line); border-radius:14px; padding:10px; display:grid; gap:6px; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+  .status { padding:10px 14px; border-radius:12px; font-weight:700; display:none; }
+  .status.ok { display:block; background:var(--okbg); }
+  .status.err { display:block; background:var(--warnbg); color:var(--warn); }
+  .summary { font-size:18px; font-weight:800; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; background:var(--line); font-size:13px; }
+  details summary { cursor:pointer; font-weight:700; }
+</style>
+</head>
+<body>
+<header><span style="font-size:40px">🦉</span><div><h1>لوحة التحكم — ألعاب العقل</h1><div class="muted">إعدادات الألعاب المجانية والاشتراك. تصل للتطبيقات عند فتحها، وكل ٦ ساعات.</div></div></header>
+<main>
+  <section class="card" id="connect">
+    <h2>١) الاتصال بالمستودع</h2>
+    <div class="row">
+      <div style="flex:2;min-width:220px"><label for="repo">المستودع</label><input id="repo" type="text" value="alqemah-design/Game"></div>
+      <div style="flex:2;min-width:220px"><label for="branch">الفرع</label><input id="branch" type="text" value="claude/kids-brain-games-native-rebuild-rzdrva"></div>
+    </div>
+    <label for="token">مفتاح GitHub (Personal access token)</label>
+    <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
+    <p class="muted">أنشئ مفتاحًا من GitHub ← Settings ← Developer settings ← <b>Fine-grained tokens</b>، واجعله على مستودع <b>Game</b> فقط بصلاحية <b>Contents: Read and write</b>. يُحفظ المفتاح في متصفحك فقط، ولا يُرسل إلا إلى api.github.com.</p>
+    <div class="row">
+      <label style="font-weight:500"><input id="remember" type="checkbox"> تذكّر المفتاح على هذا الجهاز</label>
+      <button id="load">تحميل الإعدادات الحالية</button>
+    </div>
+    <div id="loadStatus" class="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢) طريقة الإتاحة</h2>
+    <div class="modes">
+      <div class="mode" data-mode="allFree" tabindex="0"><b>🎁 كل الألعاب مجانية</b><span class="muted">بلا قيود ولا اشتراك.</span></div>
+      <div class="mode" data-mode="freeCount" tabindex="0"><b>🔢 عدد مجاني ثم اشتراك</b><span class="muted">أول عدد من الألعاب مجاني (بترتيب الرئيسية)، والباقي بالاشتراك.</span></div>
+      <div class="mode" data-mode="freeList" tabindex="0"><b>✅ ألعاب أختارها</b><span class="muted">الألعاب التي تحددها مجانية، والباقي بالاشتراك.</span></div>
+    </div>
+    <div id="countBox" style="margin-top:12px">
+      <label for="freeCount">عدد الألعاب المجانية: <span id="countLabel"></span></label>
+      <input id="freeCount" type="range" min="0" max="21" value="8" style="width:100%">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>٣) الألعاب <span class="pill" id="countPill"></span></h2>
+    <p class="muted" id="gamesHint"></p>
+    <div id="games"></div>
+  </section>
+
+  <section class="card">
+    <h2>٤) خطط الاشتراك</h2>
+    <p class="muted">معرّف المنتج يجب أن يطابق المنتج في App Store وGoogle Play. السعر المكتوب هنا يظهر حتى يتصل التطبيق بالمتجر، ثم يُعرض سعر المتجر الفعلي.</p>
+    <div class="plans" id="plans"></div>
+    <div class="row" style="margin-top:10px"><button class="secondary" id="addPlan">+ خطة</button></div>
+  </section>
+
+  <section class="card">
+    <h2>٥) الحفظ والنشر</h2>
+    <div class="summary" id="summary"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="save">💾 حفظ ونشر</button>
+      <button class="secondary" id="download">تنزيل الملف</button>
+    </div>
+    <div id="saveStatus" class="status" style="margin-top:10px"></div>
+    <details style="margin-top:10px"><summary>معاينة الملف</summary><pre id="preview" style="white-space:pre-wrap;direction:ltr;text-align:left"></pre></details>
+  </section>
+</main>
+
+<script type="application/json" id="game-data">[{"id": "shapeMatch", "title": "مطابقة الأشكال", "emoji": "🔷", "color": "#60A5FA", "ages": "3-5"}, {"id": "fruitsVeggies", "title": "الفواكه والخضروات", "emoji": "🍎", "color": "#F87171", "ages": "3-5"}, {"id": "memoryCards", "title": "لعبة الذاكرة", "emoji": "🃏", "color": "#A78BFA", "ages": "3-5"}, {"id": "arabicLetters", "title": "الحروف العربية", "emoji": "أ", "color": "#34D399", "ages": "3-5"}, {"id": "recycling", "title": "فرز النفايات", "emoji": "♻️", "color": "#16A34A", "ages": "3-5"}, {"id": "coloring", "title": "التلوين الإبداعي", "emoji": "🎨", "color": "#F472B6", "ages": "3-5"}, {"id": "soundLetter", "title": "تعلم الحروف", "emoji": "🔤", "color": "#FBBF24", "ages": "5-7"}, {"id": "capitalSmall", "title": "Capital ↔ small", "emoji": "Aa", "color": "#FB923C", "ages": "5-7"}, {"id": "sortingNumbers", "title": "ترتيب الأرقام", "emoji": "🔢", "color": "#38BDF8", "ages": "5-7"}, {"id": "patternCompletion", "title": "إكمال الأنماط", "emoji": "🔺", "color": "#C084FC", "ages": "5-7"}, {"id": "wordBuilder", "title": "تكوين الكلمات", "emoji": "🧩", "color": "#4ADE80", "ages": "5-7"}, {"id": "whatChanged", "title": "ما الذي تغيّر؟", "emoji": "🔍", "color": "#0EA5E9", "ages": "5-7"}, {"id": "mirror", "title": "المرآة", "emoji": "🦋", "color": "#D946EF", "ages": "5-7"}, {"id": "tellingTime", "title": "تعلم الساعة", "emoji": "🕐", "color": "#F59E0B", "ages": "5-7"}, {"id": "mathChallenge", "title": "تحدي الرياضيات", "emoji": "➕", "color": "#EF4444", "ages": "7-9"}, {"id": "market", "title": "السوق الصغير", "emoji": "🛒", "color": "#F97316", "ages": "7-9"}, {"id": "countryFlags", "title": "أعلام الدول", "emoji": "🌍", "color": "#22D3EE", "ages": "7-9"}, {"id": "ticTacToe", "title": "X O", "emoji": "❌", "color": "#818CF8", "ages": "7-9"}, {"id": "maze", "title": "المتاهة", "emoji": "🌀", "color": "#2DD4BF", "ages": "7-9"}, {"id": "numberMemory", "title": "التركيز", "emoji": "🧠", "color": "#F43F5E", "ages": "7-9"}, {"id": "colorSequence", "title": "تذكر الألوان", "emoji": "🌈", "color": "#EAB308", "ages": "7-9"}]</script>
+<script>
+const GAMES = JSON.parse(document.getElementById('game-data').textContent);
+const PATH = 'docs/config/monetization.json';
+const BANDS = { '3-5': 'للصغار ٣–٥', '5-7': 'للمتعلمين ٥–٧', '7-9': 'للأذكياء ٧–٩' };
+const $ = (id) => document.getElementById(id);
+const store = { get: (k) => localStorage.getItem(k) ?? sessionStorage.getItem(k), set: (k, v, keep) => { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch {} } };
+
+let state = { version: 1, mode: 'allFree', freeCount: 8, freeGames: [], plans: [] };
+let sha = null;
+
+/** Arabic count + noun: لعبة / لعبتان / ٣–١٠ ألعاب / ١١+ لعبة. */
+const games = (n) => n === 0 ? 'لا ألعاب' : n === 1 ? 'لعبة واحدة' : n === 2 ? 'لعبتان' : (n % 100 >= 3 && n % 100 <= 10) ? `${n} ألعاب` : `${n} لعبة`;
+
+function freeSet() {
+  if (state.mode === 'allFree') return new Set(GAMES.map((g) => g.id));
+  if (state.mode === 'freeCount') return new Set(GAMES.slice(0, state.freeCount).map((g) => g.id));
+  return new Set(state.freeGames);
+}
+
+function render() {
+  document.querySelectorAll('.mode').forEach((m) => m.classList.toggle('on', m.dataset.mode === state.mode));
+  $('countBox').style.display = state.mode === 'freeCount' ? '' : 'none';
+  $('freeCount').value = state.freeCount; $('countLabel').textContent = state.freeCount;
+  const free = freeSet();
+  $('countPill').textContent = `${free.size} من ${GAMES.length} مجانية`;
+  $('gamesHint').textContent = state.mode === 'freeList' ? 'اضغط على اللعبة لجعلها مجانية أو بالاشتراك.' : state.mode === 'freeCount' ? 'الترتيب هو ترتيب الرئيسية في التطبيق.' : 'كل الألعاب مفتوحة.';
+  const box = $('games'); box.innerHTML = '';
+  for (const band of Object.keys(BANDS)) {
+    const h = document.createElement('div'); h.className = 'band'; h.textContent = BANDS[band]; box.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'games';
+    for (const g of GAMES.filter((x) => x.ages === band)) {
+      const on = free.has(g.id);
+      const el = document.createElement('div');
+      el.className = 'game ' + (on ? 'free' : 'locked');
+      if (state.mode === 'freeList') {
+        el.setAttribute('role', 'switch'); el.setAttribute('aria-checked', String(on)); el.tabIndex = 0; el.style.cursor = 'pointer';
+        el.onclick = () => toggle(g.id);
+        el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(g.id); } };
+      }
+      el.innerHTML = `<span class="em">${g.emoji}</span><span>${g.title}</span><span class="st">${on ? 'مجانية' : '🔒 اشتراك'}</span>`;
+      el.setAttribute('data-id', g.id);
+      grid.appendChild(el);
+    }
+    box.appendChild(grid);
+  }
+  renderPlans();
+  const out = build();
+  $('preview').textContent = JSON.stringify(out, null, 2);
+  $('summary').textContent = state.mode === 'allFree' ? '🎁 كل الألعاب مجانية، ولا يظهر الاشتراك.'
+    : `🔒 ${games(free.size)} مجانًا، و${games(GAMES.length - free.size)} بالاشتراك${state.plans.length ? '' : ' — ⚠️ أضف خطة اشتراك واحدة على الأقل'}.`;
+}
+
+function toggle(id) {
+  const s = new Set(state.freeGames); s.has(id) ? s.delete(id) : s.add(id);
+  state.freeGames = GAMES.map((g) => g.id).filter((x) => s.has(x)); render();
+}
+
+function renderPlans() {
+  const box = $('plans'); box.innerHTML = '';
+  state.plans.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'plan';
+    const f = (key, lbl, val, dir) => `<div><label>${lbl}</label><input type="text" data-i="${i}" data-k="${key}" value="${(val ?? '').replace(/"/g, '&quot;')}" dir="${dir}"></div>`;
+    d.innerHTML = f('id', 'المعرّف', p.id, 'ltr') + f('productId', 'معرّف المنتج في المتجر', p.productId, 'ltr')
+      + f('label.ar', 'الاسم (عربي)', p.label.ar, 'rtl') + f('label.en', 'الاسم (English)', p.label.en, 'ltr')
+      + f('priceLabel.ar', 'السعر المعروض (عربي)', p.priceLabel.ar, 'rtl') + f('priceLabel.en', 'السعر المعروض (English)', p.priceLabel.en, 'ltr')
+      + `<div class="row"><label style="font-weight:500"><input type="checkbox" data-i="${i}" data-k="highlight" ${p.highlight ? 'checked' : ''}> مميّزة</label><button class="secondary" data-del="${i}">حذف</button></div>`;
+    box.appendChild(d);
+  });
+  box.querySelectorAll('input').forEach((inp) => inp.oninput = inp.onchange = () => {
+    const p = state.plans[+inp.dataset.i]; const k = inp.dataset.k;
+    if (k === 'highlight') p.highlight = inp.checked;
+    else if (k.includes('.')) { const [a, b] = k.split('.'); p[a][b] = inp.value; } else p[k] = inp.value.trim();
+    $('preview').textContent = JSON.stringify(build(), null, 2);
+  });
+  box.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { state.plans.splice(+b.dataset.del, 1); render(); });
+}
+
+function build() {
+  return {
+    version: 1, mode: state.mode, freeCount: Math.max(0, Math.min(GAMES.length, state.freeCount | 0)),
+    freeGames: state.freeGames.filter((id) => GAMES.some((g) => g.id === id)),
+    plans: state.plans.filter((p) => p.id && p.productId).slice(0, 4),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+const b64decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+const b64encode = (s) => { const bytes = new TextEncoder().encode(s); let bin = ''; bytes.forEach((b) => bin += String.fromCharCode(b)); return btoa(bin); };
+const api = (path, opts = {}) => {
+  const token = $('token').value.trim();
+  const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(opts.headers || {}) };
+  return fetch(`https://api.github.com/repos/${$('repo').value.trim()}/${path}`, { ...opts, headers });
+};
+const show = (el, ok, msg) => { el.className = 'status ' + (ok ? 'ok' : 'err'); el.textContent = msg; };
+
+async function load() {
+  const branch = encodeURIComponent($('branch').value.trim());
+  try {
+    const r = await api(`contents/${PATH}?ref=${branch}`);
+    if (r.status === 404) { sha = null; show($('loadStatus'), true, 'لا يوجد ملف بعد — سيُنشأ عند الحفظ.'); render(); return; }
+    if (!r.ok) throw new Error(r.status === 401 ? 'المفتاح غير صالح' : `GitHub ${r.status}`);
+    const j = await r.json(); sha = j.sha;
+    const c = JSON.parse(b64decode(j.content));
+    state = { version: 1, mode: c.mode ?? 'allFree', freeCount: c.freeCount ?? 8, freeGames: c.freeGames ?? [], plans: (c.plans ?? []).map((p) => ({ label: { ar: '', en: '' }, priceLabel: { ar: '', en: '' }, ...p })) };
+    show($('loadStatus'), true, `تم التحميل ✅ ${c.updatedAt ? '(آخر تعديل: ' + new Date(c.updatedAt).toLocaleString('ar') + ')' : ''}`);
+    render();
+  } catch (e) { show($('loadStatus'), false, 'تعذّر التحميل: ' + e.message); }
+}
+
+async function save() {
+  if (!$('token').value.trim()) { show($('saveStatus'), false, 'أدخل مفتاح GitHub أولًا (الخطوة ١).'); return; }
+  if (state.mode !== 'allFree' && !state.plans.length) { show($('saveStatus'), false, 'أضف خطة اشتراك واحدة على الأقل، أو اختر «كل الألعاب مجانية».'); return; }
+  $('save').disabled = true;
+  try {
+    const body = { message: `Freemium settings: ${state.mode}${state.mode === 'freeCount' ? ' ' + state.freeCount : ''} (dashboard)`, content: b64encode(JSON.stringify(build(), null, 2) + '\n'), branch: $('branch').value.trim(), ...(sha ? { sha } : {}) };
+    const r = await api(`contents/${PATH}`, { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
+    if (r.status === 409) throw new Error('تغيّر الملف منذ التحميل — حمّل الإعدادات من جديد ثم احفظ.');
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'المفتاح لا يملك صلاحية الكتابة على المستودع' : `GitHub ${r.status}`);
+    sha = (await r.json()).content.sha;
+    store.set('kbg.admin.token', $('token').value.trim(), $('remember').checked);
+    show($('saveStatus'), true, 'تم الحفظ والنشر ✅ تصل للتطبيقات خلال دقائق عند فتحها (أو فورًا من «تحديث الإعدادات الآن» في إعدادات الأهل).');
+  } catch (e) { show($('saveStatus'), false, 'لم يُحفظ: ' + e.message); }
+  $('save').disabled = false;
+}
+
+document.querySelectorAll('.mode').forEach((m) => { m.onclick = () => { state.mode = m.dataset.mode; if (state.mode === 'freeList' && !state.freeGames.length) state.freeGames = GAMES.slice(0, state.freeCount).map((g) => g.id); render(); }; m.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') m.click(); }; });
+$('freeCount').oninput = (e) => { state.freeCount = +e.target.value; render(); };
+$('addPlan').onclick = () => { state.plans.push({ id: '', productId: '', label: { ar: '', en: '' }, priceLabel: { ar: '', en: '' } }); render(); };
+$('load').onclick = load; $('save').onclick = save;
+$('download').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(build(), null, 2)], { type: 'application/json' })); a.download = 'monetization.json'; a.click(); };
+const saved = store.get('kbg.admin.token'); if (saved) { $('token').value = saved; $('remember').checked = !!localStorage.getItem('kbg.admin.token'); }
+render(); load();
+</script>
+</body>
+</html>

@@ -7,6 +7,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { initAudio } from '@/audio/sfx';
 import { checkArabicVoice } from '@/audio/speech';
+import { refreshConfig } from '@/data/remoteConfig';
+import { AppState } from 'react-native';
 import { useTheme } from '@/ui/theme/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -20,6 +22,10 @@ export default function RootLayout() {
   useEffect(() => {
     initAudio();
     checkArabicVoice();
+    // Freemium settings from the dashboard: on start and whenever the app comes back to the front.
+    refreshConfig();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') refreshConfig(); });
+    return () => sub.remove();
   }, []);
   useEffect(() => {
     // Progress is read synchronously from on-device SQLite, so the first frame is already correct.

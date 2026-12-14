@@ -86,6 +86,13 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single"
+    },
+    "extra": {
+      "monetizationConfigUrls": [
+        "https://alqemah-design.github.io/Game/config/monetization.json",
+        "https://raw.githubusercontent.com/alqemah-design/Game/claude/kids-brain-games-native-rebuild-rzdrva/docs/config/monetization.json"
+      ],
+      "purchaseMode": "test"
     }
   }
 }

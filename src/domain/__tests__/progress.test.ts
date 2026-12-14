@@ -129,3 +129,16 @@ describe('play time and weekly report', () => {
     expect(r.practice).toEqual(['mathChallenge']);
   });
 });
+
+describe('game of the day with freemium', () => {
+  const { gameOfTheDay } = jest.requireActual('../progress');
+  it('is always one of the games the child can open', () => {
+    const allowed = new Set(['maze', 'market', 'mirror']);
+    for (let d = 1; d <= 28; d++) expect(allowed.has(gameOfTheDay(`2026-12-${String(d).padStart(2, '0')}`, 'kid', allowed))).toBe(true);
+  });
+  it('double points follow the same pool', () => {
+    const p = createProfile('kid', 'x', NOW);
+    const r = applyLevelComplete(p, { gameId: 'maze', level: 1, points: 10, rounds: 2, mistakes: 0, now: NOW, dailyPool: ['maze'] });
+    expect(r.events.dailyBonus).toBe(true);
+  });
+});

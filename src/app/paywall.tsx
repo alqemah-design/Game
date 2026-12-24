@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { GAMES } from '@/domain/games/catalog';
 import type { Plan } from '@/domain/monetization';
 import { useMonetization } from '@/data/monetizationStore';
 import { hasParentPass } from '@/data/parentGate';
-import { buy, purchaseMode, restore } from '@/data/purchases';
+import { buy, legalLinks, loadPrices, purchaseMode, restore, useStorePrices } from '@/data/purchases';
 import { play } from '@/audio/sfx';
 import { useI18n } from '@/i18n';
 import { BigButton } from '@/ui/components/BigButton';
@@ -28,6 +28,9 @@ export default function Paywall() {
   const [msg, setMsg] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [selected, setSelected] = useState<string | undefined>(plans.find((p) => p.highlight)?.id ?? plans[0]?.id);
+  const prices = useStorePrices((s) => s.prices);
+  const store = purchaseMode() === 'store';
+  useEffect(() => { if (unlocked) void loadPrices(); }, [unlocked]);
 
   if (!unlocked) {
     return <Screen><ParentalGate visible onPass={() => setUnlocked(true)} onCancel={goBack} /></Screen>;
@@ -38,6 +41,8 @@ export default function Paywall() {
     const r = await buy(plan);
     setBusy(null);
     if (r === 'purchased') { play('levelUp'); setDone(true); setMsg(tr('premium.thanks')); setTimeout(goBack, 1800); }
+    else if (r === 'pending') setMsg(tr('premium.pending'));
+    else if (r === 'failed') setMsg(tr('premium.failed'));
     else if (r === 'unavailable') setMsg(tr('premium.unavailable'));
   };
   const doRestore = async () => {
@@ -71,7 +76,7 @@ export default function Paywall() {
                 <Pressy key={p.id} onPress={() => setSelected(p.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
                   style={[styles.plan, raised(t, on ? t.successBg : t.card, on ? t.success : t.edge), on && { borderColor: t.success, borderWidth: 3 }]}>
                   <Text style={[font.h2, { color: t.text }]}>{p.label[lang]}</Text>
-                  <Text style={[font.body, { color: t.textMuted }]}>{p.priceLabel[lang]}</Text>
+                  <Text style={[font.body, { color: t.textMuted }]}>{prices[p.productId] ?? p.priceLabel[lang]}</Text>
                 </Pressy>
               );
             })}
@@ -82,10 +87,17 @@ export default function Paywall() {
           </>
         )}
 
+        {plans.length > 0 && !subscribed && (
+          <Text style={[font.small, { color: t.textMuted, textAlign: 'center', lineHeight: 20 }]}>{tr('premium.autoRenew')}</Text>
+        )}
+        <View style={styles.links}>
+          <Text accessibilityRole="link" onPress={() => { void Linking.openURL(legalLinks().terms); }} style={[font.small, styles.link, { color: t.text }]}>{tr('premium.terms')}</Text>
+          <Text accessibilityRole="link" onPress={() => { void Linking.openURL(legalLinks().privacy); }} style={[font.small, styles.link, { color: t.text }]}>{tr('premium.privacy')}</Text>
+        </View>
         {msg && <Text style={[font.body, { color: t.text, textAlign: 'center' }]}>{msg}</Text>}
         <BigButton small label={tr('premium.restore')} color={t.card} textColor={t.text} onPress={doRestore} style={{ alignSelf: 'stretch' }} />
         <BigButton small label={tr('common.back')} color={t.cardAlt} textColor={t.text} onPress={goBack} style={{ alignSelf: 'stretch' }} />
-        {purchaseMode() === 'test' && <Text style={[font.small, { color: t.hint, textAlign: 'center' }]}>{tr('premium.testNotice')}</Text>}
+        {!store && <Text style={[font.small, { color: t.hint, textAlign: 'center' }]}>{tr('premium.testNotice')}</Text>}
       </ScrollView>
     </Screen>
   );
@@ -95,4 +107,6 @@ const styles = StyleSheet.create({
   body: { padding: 20, gap: 12, alignItems: 'center' },
   perks: { alignSelf: 'stretch', borderRadius: radius.lg, padding: 16, gap: 6 },
   plan: { alignSelf: 'stretch', borderRadius: radius.lg, padding: 16, alignItems: 'center' },
+  links: { flexDirection: 'row', gap: 20, justifyContent: 'center' },
+  link: { textDecorationLine: 'underline', paddingVertical: 8, paddingHorizontal: 4 },
 });

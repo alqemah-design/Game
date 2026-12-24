@@ -8,7 +8,7 @@ import { useActiveProfile, useProgress } from '@/data/progressStore';
 import { clearParentPass, hasParentPass, issueParentPass } from '@/data/parentGate';
 import { useMonetization } from '@/data/monetizationStore';
 import { refreshConfig } from '@/data/remoteConfig';
-import { cancelTestSubscription } from '@/data/purchases';
+import { cancelTestSubscription, manageSubscription } from '@/data/purchases';
 import { freeGames, paywallActive } from '@/domain/monetization';
 import { GAMES } from '@/domain/games/catalog';
 import { ParentalGate } from '@/ui/components/ParentalGate';
@@ -110,6 +110,9 @@ function SubscriptionSection() {
       <Text style={[font.body, { color: subscription.active ? t.success : t.textMuted, marginTop: 4 }]}>{tr(subscription.active ? 'premium.active' : 'premium.inactive')}</Text>
       {paywallActive(config) && !subscription.active && (
         <BigButton small label={tr('premium.showPlans')} icon="⭐" onPress={() => { issueParentPass(); router.push('/paywall'); }} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
+      )}
+      {subscription.active && subscription.source === 'store' && (
+        <BigButton small label={tr('premium.manage')} color={t.cardAlt} textColor={t.text} onPress={() => { void manageSubscription(); }} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
       )}
       {subscription.active && subscription.source === 'test' && (
         <BigButton small label={tr('premium.cancelTest')} color={t.cardAlt} textColor={t.text} onPress={cancelTestSubscription} style={{ marginTop: 8, alignSelf: 'flex-start' }} />

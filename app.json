@@ -25,7 +25,8 @@
             ]
           }
         ]
-      }
+      },
+      "buildNumber": "1"
     },
     "android": {
       "package": "com.alqemah.kidsbrain",
@@ -78,7 +79,8 @@
           "forcesRTL": true
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-iap"
     ],
     "experiments": {
       "typedRoutes": true
@@ -92,7 +94,9 @@
         "https://alqemah-design.github.io/Game/config/monetization.json",
         "https://raw.githubusercontent.com/alqemah-design/Game/claude/kids-brain-games-native-rebuild-rzdrva/docs/config/monetization.json"
       ],
-      "purchaseMode": "test"
+      "purchaseMode": "test",
+      "privacyUrl": "https://github.com/alqemah-design/Game/blob/claude/kids-brain-games-native-rebuild-rzdrva/docs/PRIVACY.md",
+      "termsUrl": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
     }
   }
 }

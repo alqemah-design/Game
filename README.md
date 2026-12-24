@@ -122,8 +122,10 @@ src/
   - بدون إنترنت أو مع ملف تالف تبقى آخر إعدادات صالحة.
   - الطلب لا يرسل أي بيانات.
 - **الطفل** يرى رسالة لطيفة من بومي على اللعبة المقفلة، ولا يرى سعرًا ولا زر شراء. العرض يظهر للأهل فقط بعد البوابة الأبوية.
-- **الشراء:** `src/data/purchases.ts`. الوضع الحالي `purchaseMode: "test"` في `app.json`، والشراء فيه يفتح للتجربة فقط دون دفع.
-  - **قبل النشر في المتاجر:** ربط مشتريات App Store / Google Play، وتغيير `purchaseMode` إلى `"store"`.
+- **الشراء:** `src/data/purchases.ts`، عبر expo-iap (StoreKit 2 / Google Play Billing).
+  - `purchaseMode: "test"` في `app.json` هو الافتراضي (الويب ونسخة أندرويد التجريبية): الشراء يفتح دون دفع.
+  - نسخة المتجر تُبنى بـ `PURCHASE_MODE=store`، كما يفعل مسار TestFlight في `.github/workflows/ios.yml`.
+  - خطوات App Store Connect والأسرار المطلوبة في [`docs/APP-STORE.md`](docs/APP-STORE.md).
 - **الكود:** القواعد في `src/domain/monetization.ts` (مع اختبارات)، والحالة في `src/data/monetizationStore.ts`، وشاشة الاشتراك في `src/app/paywall.tsx`.
 
 ## الألعاب

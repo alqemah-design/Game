@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { initAudio } from '@/audio/sfx';
 import { checkArabicVoice } from '@/audio/speech';
 import { refreshConfig } from '@/data/remoteConfig';
+import { refreshPurchases } from '@/data/purchases';
 import { AppState } from 'react-native';
 import { useTheme } from '@/ui/theme/theme';
 
@@ -23,8 +24,10 @@ export default function RootLayout() {
     initAudio();
     checkArabicVoice();
     // Freemium settings from the dashboard: on start and whenever the app comes back to the front.
-    refreshConfig();
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') refreshConfig(); });
+    // Then the store (release builds) says whether this device's account is subscribed.
+    const refresh = () => { void refreshConfig().finally(refreshPurchases); };
+    refresh();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') refresh(); });
     return () => sub.remove();
   }, []);
   useEffect(() => {

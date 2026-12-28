@@ -1,0 +1,118 @@
+# Opens every game on the iOS simulator and takes screenshots of its board.
+# Run by .github/workflows/ios.yml; screenshots are printed into the job log for review.
+appId: com.alqemah.kidsbrain
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "اكتب اسمك هنا"
+    timeout: 90000
+- takeScreenshot: shots/00-welcome
+- tapOn: "اكتب اسمك هنا"
+- inputText: "Sara"
+- hideKeyboard
+- tapOn: "هيا نلعب!"
+- extendedWaitUntil:
+    visible: ".*ملصقاتي.*"
+    timeout: 30000
+- takeScreenshot: shots/01-home
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "مطابقة الأشكال"
+      SHOT: "g02-shapeMatch"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "الفواكه والخضروات"
+      SHOT: "g03-fruitsVeggies"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "لعبة الذاكرة"
+      SHOT: "g04-memoryCards"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "الحروف العربية"
+      SHOT: "g05-arabicLetters"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "فرز النفايات"
+      SHOT: "g06-recycling"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "تعلم الحروف"
+      SHOT: "g07-soundLetter"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "Capital ↔ small"
+      SHOT: "g08-capitalSmall"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "ترتيب الأرقام"
+      SHOT: "g09-sortingNumbers"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "إكمال الأنماط"
+      SHOT: "g10-patternCompletion"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "تكوين الكلمات"
+      SHOT: "g11-wordBuilder"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "ما الذي تغيّر؟"
+      SHOT: "g12-whatChanged"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "المرآة"
+      SHOT: "g13-mirror"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "تعلم الساعة"
+      SHOT: "g14-tellingTime"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "تحدي الرياضيات"
+      SHOT: "g15-mathChallenge"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "السوق الصغير"
+      SHOT: "g16-market"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "أعلام الدول"
+      SHOT: "g17-countryFlags"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "X O"
+      SHOT: "g18-ticTacToe"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "المتاهة"
+      SHOT: "g19-maze"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "التركيز"
+      SHOT: "g20-numberMemory"
+- runFlow:
+    file: game.yaml
+    env:
+      TITLE: "تذكر الألوان"
+      SHOT: "g21-colorSequence"

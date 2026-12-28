@@ -1,0 +1,29 @@
+# One game: open it from Home, close the intro, screenshot the board, wait, screenshot again.
+appId: com.alqemah.kidsbrain
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ".*ملصقاتي.*"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: ".*${TITLE}.*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    text: ".*${TITLE}.*"
+- extendedWaitUntil:
+    visible: "أعد الشرح"
+    timeout: 15000
+    optional: true
+- takeScreenshot: shots/${SHOT}-0intro
+- tapOn:
+    text: "هيا نلعب!"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: shots/${SHOT}-1board
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: shots/${SHOT}-2later

@@ -33,6 +33,8 @@ function Mark({ player }: { player: 'X' | 'O' }) {
   );
 }
 
+const TTT_GAP = 8, TTT_PAD = 8;
+
 export function TicTacToeGame({ api }: { api: GameApi }) {
   const { t: tr } = useI18n();
   const t = useTheme();
@@ -79,18 +81,26 @@ export function TicTacToeGame({ api }: { api: GameApi }) {
     }, 450);
   };
 
+  // Sizes are computed from the measured width: percentage widths with aspectRatio inside a
+  // wrapping row collapse to zero height on iOS.
+  const [boardW, setBoardW] = useState(0);
+  const cell = boardW ? Math.floor((boardW - 2 * TTT_PAD - 2 * TTT_GAP) / 3) : 0;
   const line = result && result !== 'draw' ? result.line : [];
   const msg = tr(result === 'draw' ? 'boards.tttDraw' : result?.player === 'X' ? 'boards.tttWin' : result ? 'boards.tttLose' : thinking ? 'boards.tttThinking' : 'boards.tttYourTurn');
   return (
     <View style={{ flex: 1, alignItems: 'center', padding: 16 }}>
       <Prompt>{msg}</Prompt>
-      <View style={[styles.ttt, { backgroundColor: t.border }]}>
-        {board.map((c, i) => (
-          <Pressy key={i} sound={false} onPress={() => tap(i)} accessibilityLabel={tr(c === 'X' ? 'boards.tttX' : c === 'O' ? 'boards.tttO' : 'boards.tttEmpty')}
-            style={[styles.tttCell, raised(t, line.includes(i) ? t.successBg : t.card)]}>
-            {c && <Animated.View entering={ZoomIn} style={{ width: '62%', aspectRatio: 1 }}><Mark player={c} /></Animated.View>}
-          </Pressy>
-        ))}
+      <View style={styles.tttFrame} onLayout={(e) => setBoardW(Math.min(360, e.nativeEvent.layout.width))}>
+        {cell > 0 && (
+          <View style={[styles.ttt, { backgroundColor: t.border, width: cell * 3 + 2 * TTT_GAP + 2 * TTT_PAD }]}>
+            {board.map((c, i) => (
+              <Pressy key={i} sound={false} onPress={() => tap(i)} accessibilityLabel={tr(c === 'X' ? 'boards.tttX' : c === 'O' ? 'boards.tttO' : 'boards.tttEmpty')}
+                style={[styles.tttCell, raised(t, line.includes(i) ? t.successBg : t.card), { width: cell, height: cell }]}>
+                {c && <Animated.View entering={ZoomIn} style={{ width: cell * 0.62, height: cell * 0.62 }}><Mark player={c} /></Animated.View>}
+              </Pressy>
+            ))}
+          </View>
+        )}
       </View>
     </View>
   );
@@ -294,11 +304,13 @@ export function ColorSequenceGame({ api }: { api: GameApi }) {
   };
 
   const cols = palette.length <= 4 ? 2 : palette.length <= 6 ? 3 : 4;
+  const [areaW, setAreaW] = useState(0);
+  const padSize = areaW ? Math.floor(Math.min(130, areaW / cols) - 12) : 0;
   return (
     <View style={{ flex: 1, padding: 16, alignItems: 'center' }}>
       <Prompt>{phase === 'watch' ? tr('boards.colorsWatch') : phase === 'input' ? tr('boards.colorsRepeat', { pos, total: sequence.length }) : tr('boards.colorsReady', { count: sequence.length })}</Prompt>
-      <View style={[styles.pads, { maxWidth: cols * 130 }]}>
-        {palette.map((name, i) => <View key={name} style={{ width: `${100 / cols}%`, padding: 6 }}><Pad color={COLORS[name].hex} lit={lit === i} disabled={phase !== 'input'} onPress={() => tap(i)} /></View>)}
+      <View style={[styles.pads, { maxWidth: cols * 130 }]} onLayout={(e) => setAreaW(e.nativeEvent.layout.width)}>
+        {padSize > 0 && palette.map((name, i) => <View key={name} style={{ width: padSize + 12, height: padSize + 12, padding: 6 }}><Pad color={COLORS[name].hex} lit={lit === i} disabled={phase !== 'input'} onPress={() => tap(i)} /></View>)}
       </View>
       {phase === 'ready' && <BigButton label={tr('common.start')} icon="▶" onPress={show} style={{ marginTop: 24, minWidth: 200 }} />}
     </View>
@@ -306,8 +318,9 @@ export function ColorSequenceGame({ api }: { api: GameApi }) {
 }
 
 const styles = StyleSheet.create({
-  ttt: { width: '100%', maxWidth: 360, aspectRatio: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 6, borderRadius: radius.lg },
-  tttCell: { width: '31.9%', aspectRatio: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  tttFrame: { alignSelf: 'stretch', alignItems: 'center' },
+  ttt: { flexDirection: 'row', flexWrap: 'wrap', gap: TTT_GAP, padding: TTT_PAD, borderRadius: radius.lg },
+  tttCell: { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   garden: { width: '100%', aspectRatio: 1, borderRadius: 14, overflow: 'hidden', borderWidth: 4, borderColor: '#14532D' },
   pad: { alignItems: 'center', gap: 6, marginTop: 12 },
   arrow: { width: 64, height: 64, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
@@ -315,7 +328,7 @@ const styles = StyleSheet.create({
   numpad: { flexDirection: 'row', flexWrap: 'wrap', width: 300, gap: 12, justifyContent: 'center' },
   key: { width: 88, height: 68, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   pads: { flexDirection: 'row', flexWrap: 'wrap', width: '100%', justifyContent: 'center', marginTop: 16 },
-  padWrap: { aspectRatio: 1 },
+  padWrap: { flex: 1 },
   colorPad: { flex: 1, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 3, borderColor: 'rgba(255,255,255,0.5)', borderBottomWidth: 8, borderBottomColor: 'rgba(0,0,0,0.25)' },
   padShine: { position: 'absolute', top: 6, left: '12%', right: '12%', height: '32%', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.4)' },
   padShade: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '30%', backgroundColor: 'rgba(0,0,0,0.12)' },

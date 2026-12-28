@@ -108,6 +108,8 @@ jobs:
         env:
           CI: 1
           PURCHASE_MODE: store
+          # Every upload needs a new build number: this workflow's run number (build 1 was the first upload).
+          IOS_BUILD_NUMBER: ${{ github.run_number }}
 
       - name: Write the API key
         run: |
@@ -119,14 +121,12 @@ jobs:
         run: |
           WS=$(ls -d ios/*.xcworkspace | head -1); SCHEME=$(basename "$WS" .xcworkspace)
           set -o pipefail
-          # Build number = this workflow's run number, so every upload is accepted.
           xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             archive | tail -n 60
 
       - name: Upload to App Store Connect / TestFlight

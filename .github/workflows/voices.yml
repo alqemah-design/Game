@@ -1,0 +1,61 @@
+name: Voices
+
+# Records every phrase the app says with a natural AI voice (scripts/generate-voices.mjs)
+# and commits the clips. Run it from the Actions tab after adding the provider's key as a
+# repository secret (GOOGLE_TTS_API_KEY, or ELEVENLABS_API_KEY + ELEVEN_VOICE_ID).
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: 'google or elevenlabs'
+        default: 'google'
+      voice_ar:
+        description: 'Google Arabic voice (empty = ar-XA-Chirp3-HD-Leda)'
+        default: ''
+      voice_en:
+        description: 'Google English voice (empty = en-US-Chirp3-HD-Leda)'
+        default: ''
+      rate:
+        description: 'Speaking rate, e.g. 0.9 (empty = normal)'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voices-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: List what the app says
+        run: PHRASES_OUT=phrases.json npx jest src/audio
+      - name: Record new phrases
+        env:
+          VOICE_PROVIDER: ${{ inputs.provider }}
+          VOICE_AR: ${{ inputs.voice_ar }}
+          VOICE_EN: ${{ inputs.voice_en }}
+          VOICE_RATE: ${{ inputs.rate }}
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVEN_VOICE_ID: ${{ secrets.ELEVEN_VOICE_ID }}
+        run: node scripts/generate-voices.mjs phrases.json
+      - name: Check the app still builds with the clips
+        run: npx tsc --noEmit && npx jest src/audio
+      - name: Commit the clips
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/voice src/audio/voiceClips.ts
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Record app voice clips (${{ inputs.provider }})"
+          git push

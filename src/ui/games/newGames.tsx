@@ -7,7 +7,8 @@ import * as N from '@/domain/games/newGames';
 import { play } from '@/audio/sfx';
 import { speak } from '@/audio/speech';
 import { useI18n } from '@/i18n';
-import { OptionTile, type OptionState } from '../components/ChoiceGame';
+import { AnswerSlot, OptionTile, type OptionState } from '../components/ChoiceGame';
+import { DndArea, Draggable, DropZone, useScreenReader, useZoneHover } from '../dnd/dnd';
 import type { GameApi } from '../components/GameShell';
 import { Pressy } from '../components/Pressy';
 import { BigButton } from '../components/BigButton';
@@ -73,49 +74,77 @@ export function MarketGame({ api }: { api: GameApi }) {
 
   if (round.mode === 'change') {
     const r = round;
+    const solve = () => { setDone(true); setTimeout(() => api.correct(), 650); };
+    const miss = (i: number) => { setWrongOpts([...wrongOpts, i]); api.wrong(); };
+    const drop = (i: number) => {
+      if (done || wrongOpts.includes(i)) return false;
+      if (i === r.correctIndex) return true;
+      miss(i); return false;
+    };
     const choose = (i: number) => {
       if (done || wrongOpts.includes(i)) return;
-      if (i === r.correctIndex) { setDone(true); setTimeout(() => api.correct(), 650); }
-      else { setWrongOpts([...wrongOpts, i]); api.wrong(); }
+      if (i === r.correctIndex) solve(); else miss(i);
     };
     return (
-      <View style={{ flex: 1, padding: 16 }}>
-        {header}
-        <View style={styles.row}><Text style={[font.body, { color: t.text }]}>{tr('boards.paid')}</Text><Money value={r.paid} /></View>
-        <Prompt>{tr('boards.howMuchChange')}</Prompt>
-        <View style={styles.grid}>
-          {r.options.map((o, i) => {
-            const state: OptionState = done && i === r.correctIndex ? 'correct' : wrongOpts.includes(i) ? 'wrong' : api.hint && i === r.correctIndex ? 'hint' : 'idle';
-            return <OptionTile key={i} state={state} width="46%" height={80} onPress={() => choose(i)}><Text style={[font.title, { color: t.text }]}>{o}</Text></OptionTile>;
-          })}
+      <DndArea>
+        <View style={{ flex: 1, padding: 16 }}>
+          {header}
+          <View style={styles.row}><Text style={[font.body, { color: t.text }]}>{tr('boards.paid')}</Text><Money value={r.paid} /></View>
+          <Prompt>{tr('boards.howMuchChange')}</Prompt>
+          <AnswerSlot height={72}>{done ? <Text style={[font.title, { color: t.text }]}>{r.options[r.correctIndex]}</Text> : null}</AnswerSlot>
+          <View style={styles.grid}>
+            {r.options.map((o, i) => {
+              const state: OptionState = done && i === r.correctIndex ? 'correct' : wrongOpts.includes(i) ? 'wrong' : api.hint && i === r.correctIndex ? 'hint' : 'idle';
+              return (
+                <OptionTile key={i} state={state} width="46%" height={80} onPress={() => choose(i)} drag={{ id: `o${i}`, onDrop: () => drop(i), onPlaced: solve }}>
+                  <Text style={[font.title, { color: t.text }]}>{o}</Text>
+                </OptionTile>
+              );
+            })}
+          </View>
         </View>
-      </View>
+      </DndArea>
     );
   }
 
   const hint = api.hint ? N.greedyPay(round.price, round.money) : [];
   return (
-    <View style={{ flex: 1, padding: 16 }}>
-      {header}
-      <View style={[styles.purse, { backgroundColor: done ? t.successBg : over ? t.soft : t.cardAlt, borderColor: t.border }]}>
+    <DndArea>
+      <View style={{ flex: 1, padding: 16 }}>
+        {header}
+        <Purse done={done} over={over} total={total} tray={tray} />
+        {hint.length > 0 && <Text style={[font.small, { color: t.hint, textAlign: 'center' }]}>{tr('common.hint', { text: hint.join(' + ') })}</Text>}
+        <Prompt>{tr('boards.payExactly')}</Prompt>
+        <View style={styles.wallet}>
+          {round.money.map((v) => (
+            // Coins and notes are dragged into the purse; the wallet never runs out.
+            <Draggable key={v} id={`m${v}`} disabled={done} onDrop={() => !done} onPlaced={() => add(v)} onSelect={() => add(v)} accessibilityLabel={`${v}`} style={{ padding: 4 }}>
+              <Money value={v} />
+            </Draggable>
+          ))}
+        </View>
+        {tray.length > 0 && !done && (
+          <BigButton small label={tr('boards.takeBack')} icon="↩" color={t.card} textColor={t.text} onPress={() => setTray(tray.slice(0, -1))} style={{ alignSelf: 'center', marginTop: 12 }} />
+        )}
+      </View>
+    </DndArea>
+  );
+}
+
+/** The purse the money is dropped into. */
+function Purse({ done, over, total, tray }: { done: boolean; over: boolean; total: number; tray: number[] }) {
+  const { t: tr } = useI18n();
+  const t = useTheme();
+  const hover = useZoneHover('purse');
+  return (
+    <DropZone id="purse" accessibilityLabel={tr('boards.inHand', { total })}>
+      <View style={[styles.purse, { backgroundColor: done ? t.successBg : over ? t.soft : hover ? t.hintBg : t.cardAlt, borderColor: hover ? t.success : t.border }]}>
         <Text style={[font.small, { color: t.textMuted }]}>{over ? tr('boards.tooMuch') : tr('boards.inHand', { total })}</Text>
         <View style={styles.trayRow}>
           {tray.map((v, i) => <Animated.View key={i} entering={ZoomIn}><Money value={v} small /></Animated.View>)}
         </View>
       </View>
-      {hint.length > 0 && <Text style={[font.small, { color: t.hint, textAlign: 'center' }]}>{tr('common.hint', { text: hint.join(' + ') })}</Text>}
-      <Prompt>{tr('boards.payExactly')}</Prompt>
-      <View style={styles.wallet}>
-        {round.money.map((v) => (
-          <Pressy key={v} sound={false} onPress={() => add(v)} accessibilityLabel={`${v}`} style={{ padding: 4 }}>
-            <Money value={v} />
-          </Pressy>
-        ))}
-      </View>
-      {tray.length > 0 && !done && (
-        <BigButton small label={tr('boards.takeBack')} icon="↩" color={t.card} textColor={t.text} onPress={() => setTray(tray.slice(0, -1))} style={{ alignSelf: 'center', marginTop: 12 }} />
-      )}
-    </View>
+    </DropZone>
   );
 }
 
@@ -148,10 +177,16 @@ export function WhatChangedGame({ api }: { api: GameApi }) {
     if (round.answerCells.includes(i)) { play('pop'); setFound(i); setTimeout(() => api.correct(), 800); }
     else { setWrongSpots([...wrongSpots, i]); api.wrong(); }
   };
+  const solve = (i: number) => { setFound(i); setTimeout(() => api.correct(), 650); };
+  const miss = (i: number) => { setWrongOpts([...wrongOpts, i]); api.wrong(); };
+  const drop = (i: number) => {
+    if (found !== null || wrongOpts.includes(i)) return false;
+    if (i === round.correctIndex) return true;
+    miss(i); return false;
+  };
   const choose = (i: number) => {
     if (found !== null || wrongOpts.includes(i)) return;
-    if (i === round.correctIndex) { setFound(i); setTimeout(() => api.correct(), 650); }
-    else { setWrongOpts([...wrongOpts, i]); api.wrong(); }
+    if (i === round.correctIndex) solve(i); else miss(i);
   };
 
   const question = phase === 'study' ? tr('boards.roomStudy')
@@ -177,17 +212,23 @@ export function WhatChangedGame({ api }: { api: GameApi }) {
         />
       )}
       {phase === 'answer' && round.kind === 'missing' && (
-        <View style={[styles.grid, { marginTop: 16 }]}>
-          {round.options.map((o, i) => {
-            const state: OptionState = found === i ? 'correct' : wrongOpts.includes(i) ? 'wrong' : api.hint && i === round.correctIndex ? 'hint' : 'idle';
-            return (
-              <OptionTile key={i} state={state} width={round.options.length === 3 ? '30%' : '22%'} height={84} onPress={() => choose(i)}>
-                <Text style={{ fontSize: 40 }}>{o}</Text>
-                <Text style={[font.small, { color: t.textMuted, fontSize: 11 }]} numberOfLines={1}>{name(N.roomItem(o) ?? { ar: '' })}</Text>
-              </OptionTile>
-            );
-          })}
-        </View>
+        <DndArea>
+          <View style={{ alignSelf: 'stretch', marginTop: 14 }}>
+            <AnswerSlot height={72}>{found !== null ? <Text style={{ fontSize: 44 }}>{round.options[found]}</Text> : null}</AnswerSlot>
+            <View style={styles.grid}>
+              {round.options.map((o, i) => {
+                const state: OptionState = found === i ? 'correct' : wrongOpts.includes(i) ? 'wrong' : api.hint && i === round.correctIndex ? 'hint' : 'idle';
+                return (
+                  <OptionTile key={i} state={state} width={round.options.length === 3 ? '30%' : '22%'} height={84} onPress={() => choose(i)}
+                    label={name(N.roomItem(o) ?? { ar: '' })} drag={{ id: `o${i}`, onDrop: () => drop(i), onPlaced: () => solve(i) }}>
+                    <Text style={{ fontSize: 40 }}>{o}</Text>
+                    <Text style={[font.small, { color: t.textMuted, fontSize: 11 }]} numberOfLines={1}>{name(N.roomItem(o) ?? { ar: '' })}</Text>
+                  </OptionTile>
+                );
+              })}
+            </View>
+          </View>
+        </DndArea>
       )}
       {phase === 'answer' && found === null && (
         <BigButton small label={tr('boards.roomAgain')} icon="👀" color={t.card} textColor={t.text} onPress={() => setPhase('study')} style={{ marginTop: 14 }} />
@@ -290,8 +331,10 @@ export function RecyclingGame({ api }: { api: GameApi }) {
     setTimeout(() => api.correct(), 950);
   };
 
-  // Tapping a bin works too (accessibility, very young children).
+  // Screen readers cannot drag: there, tapping a bin answers.
+  const screenReader = useScreenReader();
   const tapBin = (i: number) => {
+    if (!screenReader) return;
     measureBins();
     itemView.current?.measureInWindow((x, y, w, h) => setTimeout(() => drop(i, { x: x + w / 2, y: y + h / 2 }), 30));
   };
@@ -352,7 +395,6 @@ const styles = StyleSheet.create({
   bar: { height: 8, borderRadius: 4, overflow: 'hidden', alignSelf: 'stretch', marginBottom: 12 },
   barFill: { height: '100%', borderRadius: 4 },
   scene: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, borderRadius: radius.lg, padding: 12, width: '100%', minHeight: 200, alignItems: 'center' },
-  sceneCell: { aspectRatio: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', borderWidth: 3 },
   curtain: { flex: 1, minHeight: 200, alignItems: 'center', justifyContent: 'center' },
   wasteItem: { alignItems: 'center', borderRadius: radius.lg, paddingHorizontal: 22, paddingVertical: 10, marginTop: 8, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 5 }, elevation: 5, zIndex: 10 },
   ground: { borderRadius: radius.lg, paddingTop: 14, paddingBottom: 10, paddingHorizontal: 8, borderTopWidth: 6, borderTopColor: 'rgba(0,0,0,0.08)' },

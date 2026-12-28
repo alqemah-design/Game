@@ -18,6 +18,7 @@ import { Screen } from './Screen';
 import { SuccessModal } from './SuccessModal';
 import { GameIntro } from './GameIntro';
 import { TimeUp } from './TimeUp';
+import { ScrollLockCtx } from '../dnd/dnd';
 import { font, radius, raised, useTheme } from '../theme/theme';
 import Svg, { Path } from 'react-native-svg';
 
@@ -107,6 +108,8 @@ export function GameShell({ gameId, children }: { gameId: GameId; children: (api
   const restartRound = useCallback(() => dispatch({ type: 'restartRound', roundKey }), [roundKey]);
 
   const rng = useMemo(() => createRng(seed + s.roundKey * 7919), [seed, s.roundKey]);
+  // While a finger drags a game piece the board must not scroll under it.
+  const [scrollLocked, setScrollLocked] = useState(false);
   const api: GameApi = {
     level: s.level,
     genLevel: effectiveLevel(s.level, settings.difficulty),
@@ -136,14 +139,16 @@ export function GameShell({ gameId, children }: { gameId: GameId; children: (api
         </View>
       </View>
       {s.rounds > 1 && <RoundDots total={s.rounds} done={s.round} color={meta.color} track={t.border} />}
-      {NO_SCROLL.has(gameId) ? (
-        <View style={{ flex: 1, direction: meta.contentDir }}>{!introOpen && children(api)}</View>
-      ) : (
-        // Scrolls only when the board is taller than the screen (small phones, large text).
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, direction: meta.contentDir }} bounces={false} keyboardShouldPersistTaps="handled">
-          {!introOpen && children(api)}
-        </ScrollView>
-      )}
+      <ScrollLockCtx.Provider value={setScrollLocked}>
+        {NO_SCROLL.has(gameId) ? (
+          <View style={{ flex: 1, direction: meta.contentDir }}>{!introOpen && children(api)}</View>
+        ) : (
+          // Scrolls only when the board is taller than the screen (small phones, large text).
+          <ScrollView style={{ flex: 1 }} scrollEnabled={!scrollLocked} contentContainerStyle={{ flexGrow: 1, direction: meta.contentDir }} bounces={false} keyboardShouldPersistTaps="handled">
+            {!introOpen && children(api)}
+          </ScrollView>
+        )}
+      </ScrollLockCtx.Provider>
       {stopped && timeUp && <TimeUp onHome={goBack} />}
       <GameIntro visible={introOpen && !(stopped && timeUp)} meta={meta} onClose={() => { setIntroOpen(false); markIntroSeen(gameId); }} />
       <SuccessModal

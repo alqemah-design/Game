@@ -12,6 +12,7 @@ import type { GameApi } from '../components/GameShell';
 import { Pressy } from '../components/Pressy';
 import { ShapeIcon } from '../components/ShapeIcon';
 import { font, radius, raised, useTheme } from '../theme/theme';
+import { DndArea, Draggable, DropZone, useZoneHover } from '../dnd/dnd';
 
 const PAIR_COLORS = ['#F87171', '#60A5FA', '#34D399', '#FBBF24', '#A78BFA', '#F472B6', '#2DD4BF', '#FB923C'];
 
@@ -21,7 +22,7 @@ function Prompt({ children }: { children: string }) {
   return <Text style={[font.body, { color: t.textMuted, textAlign: 'center', marginVertical: 8, writingDirection: dir }]}>{children}</Text>;
 }
 
-// ── Shape match: tap a shape, then tap its outline ───────────────────────
+// ── Shape match: drag each shape onto its outline ────────────────────────
 export function ShapeMatchGame({ api }: { api: GameApi }) {
   const { t: tr } = useI18n();
   const t = useTheme();
@@ -32,54 +33,90 @@ export function ShapeMatchGame({ api }: { api: GameApi }) {
   const size = board.pieces.length <= 4 ? 76 : board.pieces.length <= 6 ? 64 : 54;
   const hintId = api.hint ? selected ?? board.pieces.find((p) => !placed.includes(p.id))?.id : null;
 
+  const place = (id: string) => {
+    if (placed.includes(id)) return;
+    play('pop');
+    const next = [...placed, id];
+    setPlaced(next);
+    setSelected(null);
+    if (next.length === board.pieces.length) setTimeout(() => api.correct(hadMistake ? api.basePoints - 1 : undefined), 400);
+  };
+  const miss = () => { setHadMistake(true); api.wrong(); };
+  /** A piece dropped on an outline: its own outline accepts it. */
+  const drop = (piece: string, zone: string) => {
+    const slot = zone.slice('slot:'.length);
+    if (placed.includes(slot)) return false;
+    if (slot === piece) return true;
+    miss();
+    return false;
+  };
+  // Screen readers: choose a piece, then its outline.
   const tapSlot = (id: string) => {
     if (!selected || placed.includes(id)) return;
-    if (selected === id) {
-      play('pop');
-      const next = [...placed, id];
-      setPlaced(next);
-      setSelected(null);
-      if (next.length === board.pieces.length) setTimeout(() => api.correct(hadMistake ? api.basePoints - 1 : undefined), 400);
-    } else {
-      setHadMistake(true);
-      api.wrong();
-    }
+    if (selected === id) place(id); else miss();
   };
 
   return (
-    <View style={{ flex: 1, padding: 16 }}>
-      <Prompt>{tr('boards.shapePrompt')}</Prompt>
-      <View style={[styles.area, { backgroundColor: t.card }]}>
-        {board.slots.map((p) => (
-          <Pressy key={p.id} sound={false} onPress={() => tapSlot(p.id)} accessibilityLabel={`${tr('boards.shapeSlot')}: ${tr('shapeColor', { shape: tr(`shapes.${p.shape}`), color: tr(`colors.${p.color}`) })}`} style={[styles.cell, hintId === p.id && { backgroundColor: t.hintBg }]}>
-            {placed.includes(p.id)
-              ? <Animated.View entering={ZoomIn}><ShapeIcon shape={p.shape} color={COLORS[p.color].hex} size={size} /></Animated.View>
-              : <ShapeIcon shape={p.shape} color={api.genLevel >= 9 ? COLORS[p.color].hex : t.textMuted} size={size} outline />}
-          </Pressy>
-        ))}
+    <DndArea>
+      <View style={{ flex: 1, padding: 16 }}>
+        <Prompt>{tr('boards.shapePrompt')}</Prompt>
+        <View style={[styles.area, { backgroundColor: t.card }]}>
+          {board.slots.map((p) => (
+            <ShapeSlot key={p.id} id={p.id} hint={hintId === p.id} onPress={() => tapSlot(p.id)}
+              label={`${tr('boards.shapeSlot')}: ${tr('shapeColor', { shape: tr(`shapes.${p.shape}`), color: tr(`colors.${p.color}`) })}`}>
+              {placed.includes(p.id)
+                ? <Animated.View entering={ZoomIn}><ShapeIcon shape={p.shape} color={COLORS[p.color].hex} size={size} /></Animated.View>
+                : <ShapeIcon shape={p.shape} color={api.genLevel >= 9 ? COLORS[p.color].hex : t.textMuted} size={size} outline />}
+            </ShapeSlot>
+          ))}
+        </View>
+        <View style={[styles.area, { backgroundColor: 'transparent' }]}>
+          {board.pieces.map((p) => !placed.includes(p.id) && (
+            <Draggable key={p.id} id={p.id} onDrop={(z) => drop(p.id, z)} onPlaced={() => place(p.id)} onSelect={() => setSelected(p.id)}
+              accessibilityLabel={tr('shapeColor', { shape: tr(`shapes.${p.shape}`), color: tr(`colors.${p.color}`) })}
+              style={[styles.cell, { borderColor: selected === p.id ? t.primary : 'transparent', borderWidth: 4, borderRadius: radius.md }, hintId === p.id && { backgroundColor: t.hintBg }]}>
+              <ShapeIcon shape={p.shape} color={COLORS[p.color].hex} size={size} />
+            </Draggable>
+          ))}
+        </View>
       </View>
-      <View style={[styles.area, { backgroundColor: 'transparent' }]}>
-        {board.pieces.map((p) => !placed.includes(p.id) && (
-          <Pressy key={p.id} onPress={() => setSelected(p.id)} accessibilityLabel={tr('shapeColor', { shape: tr(`shapes.${p.shape}`), color: tr(`colors.${p.color}`) })}
-            style={[styles.cell, { borderColor: selected === p.id ? t.primary : 'transparent', borderWidth: 4, borderRadius: radius.md }, hintId === p.id && { backgroundColor: t.hintBg }]}>
-            <ShapeIcon shape={p.shape} color={COLORS[p.color].hex} size={size} />
-          </Pressy>
-        ))}
-      </View>
+    </DndArea>
+  );
+}
+
+function ShapeSlot({ id, hint, onPress, label, children }: { id: string; hint: boolean; onPress: () => void; label: string; children: React.ReactNode }) {
+  const t = useTheme();
+  const hover = useZoneHover(`slot:${id}`);
+  return (
+    <DropZone id={`slot:${id}`}>
+      <Pressy sound={false} onPress={onPress} accessibilityLabel={label}
+        style={[styles.cell, hint && { backgroundColor: t.hintBg }, hover && { backgroundColor: t.successBg, transform: [{ scale: 1.08 }] }]}>
+        {children}
+      </Pressy>
+    </DropZone>
+  );
+}
+
+function LetterFace({ l, active, matched, hinted, hover }: { l: string; active: boolean; matched: string[]; hinted: boolean; hover?: boolean }) {
+  const t = useTheme();
+  const done = matched.includes(l.toUpperCase());
+  const color = PAIR_COLORS[matched.indexOf(l.toUpperCase()) % PAIR_COLORS.length];
+  return (
+    <View style={[styles.letter, raised(t, done ? color : hover ? t.successBg : hinted ? t.hintBg : t.card), (active || hover) && { borderColor: t.primary, borderWidth: 4, borderBottomWidth: 6 }]}>
+      <Text style={{ fontSize: 40, fontWeight: '800', color: done ? '#FFF' : t.text }}>{l}</Text>
     </View>
   );
 }
 
-function LetterTile({ l, onPress, active, matched, sel, hint }: { l: string; onPress: () => void; active: boolean; matched: string[]; sel: string | null; hint: boolean }) {
-  const t = useTheme();
-  const done = matched.includes(l.toUpperCase());
-  const hinted = hint && sel && l.toUpperCase() === sel && !done;
-  const color = PAIR_COLORS[matched.indexOf(l.toUpperCase()) % PAIR_COLORS.length];
+/** A small letter: the target capitals are dropped on. */
+function SmallTarget({ l, matched, hinted, onPress }: { l: string; matched: string[]; hinted: boolean; onPress: () => void }) {
+  const hover = useZoneHover(`small:${l}`);
   return (
-    <Pressy onPress={onPress} accessibilityLabel={l}
-      style={[styles.letter, raised(t, done ? color : hinted ? t.hintBg : t.card), active && { borderColor: t.primary, borderWidth: 4, borderBottomWidth: 6 }]}>
-      <Text style={{ fontSize: 40, fontWeight: '800', color: done ? '#FFF' : t.text }}>{l}</Text>
-    </Pressy>
+    <DropZone id={`small:${l}`}>
+      <Pressy sound={false} onPress={onPress} accessibilityLabel={l}>
+        <LetterFace l={l} active={false} matched={matched} hinted={hinted} hover={hover} />
+      </Pressy>
+    </DropZone>
   );
 }
 
@@ -90,24 +127,47 @@ export function CapitalSmallGame({ api }: { api: GameApi }) {
   const [sel, setSel] = useState<string | null>(null);
   const [matched, setMatched] = useState<string[]>([]);
 
+  const match = (cap: string) => {
+    play('pop'); speak(cap, 'en');
+    const next = [...matched, cap];
+    setMatched(next); setSel(null);
+    if (next.length === capitals.length) setTimeout(() => api.correct(), 400);
+  };
+  const drop = (cap: string, zone: string) => {
+    const small = zone.slice('small:'.length);
+    if (matched.includes(small.toUpperCase())) return false;
+    if (small.toUpperCase() === cap) return true;
+    api.wrong();
+    return false;
+  };
+  // Screen readers: choose a capital, then its small letter.
   const tapSmall = (s: string) => {
     if (!sel || matched.includes(s.toUpperCase())) return;
-    if (s.toUpperCase() === sel) {
-      play('pop'); speak(sel, 'en');
-      const next = [...matched, sel];
-      setMatched(next); setSel(null);
-      if (next.length === capitals.length) setTimeout(() => api.correct(), 400);
-    } else api.wrong();
+    if (s.toUpperCase() === sel) match(sel); else api.wrong();
   };
+  // Hint: the first capital still open glows with its partner.
+  const hintCap = api.hint ? capitals.find((c) => !matched.includes(c)) : undefined;
 
   return (
-    <View style={{ flex: 1, padding: 16 }}>
-      <Prompt>{tr('boards.casePrompt')}</Prompt>
-      <View style={styles.columns}>
-        <View style={styles.col}>{capitals.map((c) => <LetterTile key={c} l={c} active={sel === c} matched={matched} sel={sel} hint={api.hint} onPress={() => !matched.includes(c) && setSel(c)} />)}</View>
-        <View style={styles.col}>{smalls.map((s) => <LetterTile key={s} l={s} active={false} matched={matched} sel={sel} hint={api.hint} onPress={() => tapSmall(s)} />)}</View>
+    <DndArea>
+      <View style={{ flex: 1, padding: 16 }}>
+        <Prompt>{tr('boards.casePrompt')}</Prompt>
+        <View style={styles.columns}>
+          {/* zIndex: a capital dragged across stays above the other column */}
+          <View style={[styles.col, { zIndex: 2, elevation: 2 }]}>
+            {capitals.map((c) => (
+              <Draggable key={c} id={c} disabled={matched.includes(c)} accessibilityLabel={c}
+                onDrop={(z) => drop(c, z)} onPlaced={() => match(c)} onSelect={() => !matched.includes(c) && setSel(c)}>
+                <LetterFace l={c} active={sel === c} matched={matched} hinted={hintCap === c} />
+              </Draggable>
+            ))}
+          </View>
+          <View style={styles.col}>
+            {smalls.map((s) => <SmallTarget key={s} l={s} matched={matched} hinted={!!hintCap && s.toUpperCase() === hintCap} onPress={() => tapSmall(s)} />)}
+          </View>
+        </View>
       </View>
-    </View>
+    </DndArea>
   );
 }
 
@@ -208,44 +268,62 @@ export function WordBuilderGame({ api }: { api: GameApi }) {
     return () => clearTimeout(id);
   }, [word]);
 
-  const tap = (i: number) => {
-    if (picked.includes(i) || built.length >= word.word.length) return;
-    const next = [...picked, i];
-    const str = next.map((j) => tiles[j]).join('');
-    if (!word.word.startsWith(str)) {
-      setError(true); api.wrong();
-      setTimeout(() => setError(false), 500);
-      return;
-    }
+  /** Is tile i the right next letter? (Wrong ones count as a mistake.) */
+  const fits = (i: number) => {
+    if (picked.includes(i) || built.length >= word.word.length) return false;
+    if (tiles[i] === word.word[built.length]) return true;
+    setError(true); api.wrong();
+    setTimeout(() => setError(false), 500);
+    return false;
+  };
+  const add = (i: number) => {
+    if (picked.includes(i)) return;
     play('pop');
+    const next = [...picked, i];
     setPicked(next);
+    const str = next.map((j) => tiles[j]).join('');
     if (str === word.word) { speak(word.word.toLowerCase(), 'en'); setTimeout(() => api.correct(), 700); }
   };
+  const tap = (i: number) => { if (fits(i)) add(i); }; // screen readers
   const hintIndex = api.hint ? tiles.findIndex((l, i) => !picked.includes(i) && l === word.word[built.length]) : -1;
 
   return (
-    <View style={{ flex: 1, padding: 16, alignItems: 'center' }}>
-      <Pressy sound={false} onPress={() => speak(word.word.toLowerCase(), 'en')} style={{ alignItems: 'center' }}>
-        <Text style={{ fontSize: 110 }}>{word.emoji}</Text>
-        {lang === 'ar' && <Text style={[font.body, { color: t.textMuted }]}>{word.ar}</Text>}
-      </Pressy>
-      <View style={styles.slots}>
-        {word.word.split('').map((_, i) => (
-          <View key={i} style={[styles.slot, { borderColor: error && i === built.length ? '#F87171' : t.primary, backgroundColor: built[i] ? t.successBg : t.card }]}>
+    <DndArea>
+      <View style={{ flex: 1, padding: 16, alignItems: 'center' }}>
+        <Pressy sound={false} onPress={() => speak(word.word.toLowerCase(), 'en')} style={{ alignItems: 'center' }}>
+          <Text style={{ fontSize: 110 }}>{word.emoji}</Text>
+          {lang === 'ar' && <Text style={[font.body, { color: t.textMuted }]}>{word.ar}</Text>}
+        </Pressy>
+        <WordSlots word={word.word} built={built} error={error} />
+        <View style={styles.tiles}>
+          {tiles.map((l, i) => (
+            <Draggable key={i} id={`t${i}`} disabled={picked.includes(i)} accessibilityLabel={l}
+              onDrop={() => fits(i)} onPlaced={() => add(i)} onSelect={() => tap(i)}
+              style={[styles.tile, raised(t, i === hintIndex ? t.hintBg : t.cardAlt), { opacity: picked.includes(i) ? 0.25 : 1 }]}>
+              <Text style={{ fontSize: 32, fontWeight: '800', color: t.text }}>{l}</Text>
+            </Draggable>
+          ))}
+        </View>
+        {picked.length > 0 && built !== word.word && <Pressy onPress={() => setPicked((p) => p.slice(0, -1))} style={[styles.undo, raised(t)]}><Text style={[font.body, { color: t.text }]}>⌫</Text></Pressy>}
+      </View>
+    </DndArea>
+  );
+}
+
+/** The word's empty boxes: one drop target; a letter always goes into the next empty box. */
+function WordSlots({ word, built, error }: { word: string; built: string; error: boolean }) {
+  const t = useTheme();
+  const hover = useZoneHover('word');
+  return (
+    <DropZone id="word">
+      <View style={[styles.slots, { padding: 8, borderRadius: radius.md }, hover && { backgroundColor: t.hintBg }]}>
+        {word.split('').map((_, i) => (
+          <View key={i} style={[styles.slot, { borderColor: error && i === built.length ? '#F87171' : hover && i === built.length ? t.success : t.primary, backgroundColor: built[i] ? t.successBg : t.card }]}>
             <Text style={{ fontSize: 30, fontWeight: '800', color: t.text }}>{built[i] ?? ''}</Text>
           </View>
         ))}
       </View>
-      <View style={styles.tiles}>
-        {tiles.map((l, i) => (
-          <Pressy key={i} sound={false} onPress={() => tap(i)} disabled={picked.includes(i)}
-            style={[styles.tile, raised(t, i === hintIndex ? t.hintBg : t.cardAlt), { opacity: picked.includes(i) ? 0.25 : 1 }]}>
-            <Text style={{ fontSize: 32, fontWeight: '800', color: t.text }}>{l}</Text>
-          </Pressy>
-        ))}
-      </View>
-      {picked.length > 0 && built !== word.word && <Pressy onPress={() => setPicked((p) => p.slice(0, -1))} style={[styles.undo, raised(t)]}><Text style={[font.body, { color: t.text }]}>⌫</Text></Pressy>}
-    </View>
+    </DropZone>
   );
 }
 
@@ -256,9 +334,14 @@ export function SortingGame({ api }: { api: GameApi }) {
   const nums = useMemo(() => B.sortingSet(api.genLevel, api.rng), [api.roundKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const sorted = useMemo(() => [...nums].sort((a, b) => a - b), [nums]);
   const [done, setDone] = useState<number[]>([]);
-  const tap = (n: number) => {
+  const isNext = (n: number) => {
+    if (done.includes(n)) return false;
+    if (n === sorted[done.length]) return true;
+    api.wrong();
+    return false;
+  };
+  const add = (n: number) => {
     if (done.includes(n)) return;
-    if (n !== sorted[done.length]) return api.wrong();
     play('pop');
     const next = [...done, n];
     setDone(next);
@@ -266,20 +349,38 @@ export function SortingGame({ api }: { api: GameApi }) {
   };
   const big = nums.length <= 5;
   return (
-    <View style={{ flex: 1, padding: 16 }}>
-      <Prompt>{tr('boards.sortPrompt')}</Prompt>
-      <View style={[styles.slots, { flexWrap: 'wrap', minHeight: 70 }]}>
-        {done.map((n) => <Animated.View key={n} entering={ZoomIn} style={[styles.chip, { backgroundColor: t.successBg }]}><Text style={[font.h2, { color: t.text }]}>{n}</Text></Animated.View>)}
+    <DndArea>
+      <View style={{ flex: 1, padding: 16 }}>
+        <Prompt>{tr('boards.sortPrompt')}</Prompt>
+        <NumberLine done={done} total={nums.length} />
+        <View style={styles.tiles}>
+          {nums.map((n) => !done.includes(n) && (
+            <Draggable key={n} id={`n${n}`} accessibilityLabel={`${n}`} onDrop={() => isNext(n)} onPlaced={() => add(n)} onSelect={() => { if (isNext(n)) add(n); }}
+              style={[styles.numTile, raised(t, api.hint && n === sorted[done.length] ? t.hintBg : t.card), { width: big ? 96 : 76, height: big ? 96 : 76 }]}>
+              <Text style={{ fontSize: big ? 36 : 28, fontWeight: '800', color: t.text }}>{n}</Text>
+            </Draggable>
+          ))}
+        </View>
       </View>
-      <View style={styles.tiles}>
-        {nums.map((n) => !done.includes(n) && (
-          <Pressy key={n} sound={false} onPress={() => tap(n)}
-            style={[styles.numTile, raised(t, api.hint && n === sorted[done.length] ? t.hintBg : t.card), { width: big ? 96 : 76, height: big ? 96 : 76 }]}>
-            <Text style={{ fontSize: big ? 36 : 28, fontWeight: '800', color: t.text }}>{n}</Text>
-          </Pressy>
+    </DndArea>
+  );
+}
+
+/** The line the numbers are dragged onto, smallest first. Empty places are drawn as dashed boxes. */
+function NumberLine({ done, total }: { done: number[]; total: number }) {
+  const t = useTheme();
+  const { t: tr } = useI18n();
+  const hover = useZoneHover('line');
+  return (
+    <DropZone id="line" accessibilityLabel={tr('dnd.dropHere')}>
+      <View style={[styles.line, { borderColor: hover ? t.success : t.primary, backgroundColor: hover ? t.hintBg : t.card }]}>
+        {Array.from({ length: total }, (_, i) => (
+          done[i] !== undefined
+            ? <Animated.View key={i} entering={ZoomIn} style={[styles.chip, { backgroundColor: t.successBg }]}><Text style={[font.h2, { color: t.text }]}>{done[i]}</Text></Animated.View>
+            : <View key={i} style={[styles.chip, styles.chipEmpty, { borderColor: i === done.length && hover ? t.success : t.border }]} />
         ))}
       </View>
-    </View>
+    </DropZone>
   );
 }
 
@@ -297,7 +398,9 @@ export const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
   tile: { width: 66, height: 66, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   undo: { marginTop: 20, paddingHorizontal: 24, paddingVertical: 10, borderRadius: radius.pill },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.md },
+  chip: { minWidth: 48, height: 48, paddingHorizontal: 10, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  chipEmpty: { borderWidth: 3, borderStyle: 'dashed' },
+  line: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', borderRadius: radius.lg, borderWidth: 3, borderStyle: 'dashed', padding: 10, marginVertical: 16, minHeight: 72, direction: 'ltr' },
   numTile: { borderRadius: radius.md, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
 });
 export { FadeIn };

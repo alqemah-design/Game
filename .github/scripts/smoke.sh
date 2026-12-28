@@ -41,6 +41,25 @@ PY
   [ -n "$xy" ] || fail "could not find '$1' on screen"
   adb shell input tap $xy; sleep "${2:-3}"
 }
+center_of() { # centre of the element whose content-desc is exactly $1 (uses the last dump)
+  python3 - "$1" <<'PY'
+import re, sys, html
+want = sys.argv[1]
+x = open('ui.xml', encoding='utf-8').read()
+for node in re.findall(r'<node [^>]*>', x):
+    d = re.search(r'content-desc="([^"]*)"', node)
+    if d and html.unescape(d.group(1)) == want:
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+        x1, y1, x2, y2 = map(int, b.groups()); print((x1 + x2) // 2, (y1 + y2) // 2); break
+PY
+}
+drag_exact() { # drag the element labelled exactly $1 onto the one labelled exactly $2
+  dump
+  local a b; a=$(center_of "$1"); b=$(center_of "$2")
+  [ -n "$a" ] || fail "could not find exactly '$1'"
+  [ -n "$b" ] || fail "could not find exactly '$2'"
+  adb shell input swipe $a $b 900; sleep "${3:-1}"
+}
 tap_exact() { # tap the element whose content-desc is exactly $1
   dump
   local xy; xy=$(python3 - "$1" <<'PY'
@@ -96,15 +115,15 @@ echo "== HOME: $(texts)"; shot home
 
 tap "مطابقة الأشكال" 2; wait_for "أعد الشرح"; alive "opening a game"
 echo "== GAME INTRO: $(texts)"; shot intro
-grep -q "ثم المس مكانه" ui.xml || fail "the owl's instructions are not visible on the intro"
-tap "هيا نلعب" 2; wait_for "اختر شكلاً ثم ضعه في مكانه"; alive "starting the game"
+grep -q "وأفلته فوق مكانه" ui.xml || fail "the owl's instructions are not visible on the intro"
+tap "هيا نلعب" 2; wait_for "اسحب كل شكل إلى مكانه"; alive "starting the game"
 echo "== GAME BOARD: $(texts)"; shot board
 
-# Play the whole first level (3 rounds): tap each piece, then its matching slot.
+# Play the whole first level (3 rounds): drag each piece onto its matching outline.
 for round in 1 2 3; do
   for i in 1 2 3 4 5 6 7 8; do
     p=$(pieces | head -1); [ -z "$p" ] && break
-    tap_exact "$p" 1; tap_exact "مكان الشكل: $p" 1
+    drag_exact "$p" "مكان الشكل: $p" 1
   done
   sleep 2; alive "round $round"
 done

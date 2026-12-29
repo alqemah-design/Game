@@ -65,10 +65,12 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVEN_VOICE_ID: ${{ secrets.ELEVEN_VOICE_ID }}
         run: node scripts/generate-voices.mjs phrases.json
+      # Even after a partial failure the clips made so far are kept (the next run records the rest).
       - name: Check the app still builds with the clips
-        if: ${{ !inputs.samples }}
+        if: ${{ !cancelled() && !inputs.samples }}
         run: npx tsc --noEmit && npx jest src/audio
       - name: Commit the clips
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

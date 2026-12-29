@@ -36,7 +36,19 @@ if (!voices) throw new Error(`Unknown VOICE_PROVIDER "${provider}"`);
 // Speaking rate per language (1 = normal). English is a little slower by default: young Arabic
 // speakers are learning it.
 const rates = { ar: process.env.VOICE_RATE_AR || '', en: process.env.VOICE_RATE_EN || (provider === 'elevenlabs' ? '' : '0.85') };
-const synth = (say, lang) => ({ google, azure, elevenlabs })[provider](say, voices[lang], rates[lang]);
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+/** Providers limit requests per minute: wait and retry when told to slow down (429) or on a server hiccup. */
+async function synth(say, lang) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await ({ google, azure, elevenlabs })[provider](say, voices[lang], rates[lang]);
+    } catch (e) {
+      const busy = / (429|500|502|503):/.test(e.message);
+      if (!busy || attempt >= 8) throw e;
+      await sleep(Math.min(60000, 5000 * 2 ** (attempt - 1)));
+    }
+  }
+}
 const fileOf = (p) => `${p.lang}/${createHash('sha1').update(`${provider}|${voices[p.lang]}|${rates[p.lang]}|${p.say}`).digest('hex').slice(0, 12)}.mp3`;
 
 let made = 0, kept = 0;
@@ -56,7 +68,7 @@ async function worker() {
     }
   }
 }
-await Promise.all([1, 2, 3, 4].map(worker));
+await Promise.all([1, 2].map(worker));
 
 // Drop clips nothing uses any more.
 const used = new Set(phrases.map(fileOf));

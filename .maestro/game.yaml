@@ -1,18 +1,19 @@
+# (?s) lets ".*" cross line breaks: iOS joins a card's texts into one label with newlines.
 # One game: open it from Home, close the intro, screenshot the board, wait, screenshot again.
 appId: com.alqemah.kidsbrain
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: ".*ملصقاتي.*"
+    visible: "(?s).*ملصقاتي.*"
     timeout: 30000
 - scrollUntilVisible:
     element:
-      text: ".*${TITLE}.*"
+      text: "(?s).*${TITLE}.*"
     direction: DOWN
     timeout: 30000
     centerElement: true
 - tapOn:
-    text: ".*${TITLE}.*"
+    text: "(?s).*${TITLE}.*"
 - extendedWaitUntil:
     visible: "أعد الشرح"
     timeout: 15000

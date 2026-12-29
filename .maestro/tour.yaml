@@ -16,7 +16,7 @@ appId: com.alqemah.kidsbrain
     text: "هيا نلعب!"
     optional: true
 - extendedWaitUntil:
-    visible: ".*ملصقاتي.*"
+    visible: "(?s).*ملصقاتي.*"
     timeout: 30000
 - takeScreenshot: shots/01-home
 - runFlow:

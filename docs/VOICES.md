@@ -50,7 +50,7 @@
 
 - **الصوت الافتراضي:** `ar-XA-Chirp3-HD-Leda` للعربي و `en-US-Chirp3-HD-Leda` للإنجليزي، وهو صوت أنثوي شاب وواضح.
 - **لتغيير الصوت:** اكتب اسم صوت آخر في خانتي `voice_ar` و `voice_en` عند التشغيل، مثل `ar-XA-Chirp3-HD-Aoede` أو `ar-XA-Chirp3-HD-Charon` للصوت الذكوري.
-- **لإبطاء النطق قليلاً:** اكتب `0.9` في خانة `rate`.
+- **لإبطاء النطق:** اكتب سرعة مثل `0.9` في خانة `rate_ar` للعربي أو `rate_en` للإنجليزي (الإنجليزي افتراضياً `0.85` أبطأ قليلاً).
 - **لاستخدام Azure:** اكتب `azure` في خانة `provider`، ويكون الصوت الافتراضي `ar-SA-ZariyahNeural`، أو `ar-SA-HamedNeural` للصوت الذكوري.
 - **بديل:** يمكن استخدام ElevenLabs بوضع `elevenlabs` في خانة `provider`، مع سرّين هما `ELEVENLABS_API_KEY` و `ELEVEN_VOICE_ID`.
 

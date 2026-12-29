@@ -19,4 +19,20 @@ export const PRONOUNCE: Record<string, string> = {
   'ar:ياء': 'يَاء',
 };
 
-export const spokenText = (lang: 'ar' | 'en', text: string) => PRONOUNCE[`${lang}:${text}`] ?? text;
+/**
+ * Single Arabic words the voice gets wrong inside longer sentences, with the vowel marks that fix
+ * them. Applied to every Arabic phrase (whole words only).
+ */
+export const ARABIC_WORDS: Record<string, string> = {
+  'وأفلته': 'وأَفْلِتْهُ',
+  'منقط': 'مُنَقَّط',
+};
+
+const fixWords = (text: string) =>
+  text.replace(/[\u0621-\u064A\u064B-\u0652]+/g, (w) => ARABIC_WORDS[w] ?? w);
+
+export const spokenText = (lang: 'ar' | 'en', text: string) => {
+  const whole = PRONOUNCE[`${lang}:${text}`];
+  if (whole) return whole;
+  return lang === 'ar' ? fixWords(text) : text;
+};

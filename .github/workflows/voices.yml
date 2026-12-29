@@ -19,8 +19,11 @@ on:
       voice_en:
         description: 'English voice (empty = provider default)'
         default: ''
-      rate:
-        description: 'Speaking rate, e.g. 0.9 (empty = normal)'
+      rate_ar:
+        description: 'Arabic speaking rate, e.g. 0.9 (empty = normal)'
+        default: ''
+      rate_en:
+        description: 'English speaking rate (empty = 0.85, a little slower)'
         default: ''
 
 permissions:
@@ -55,7 +58,8 @@ jobs:
           VOICE_PROVIDER: ${{ inputs.provider }}
           VOICE_AR: ${{ inputs.voice_ar }}
           VOICE_EN: ${{ inputs.voice_en }}
-          VOICE_RATE: ${{ inputs.rate }}
+          VOICE_RATE_AR: ${{ inputs.rate_ar }}
+          VOICE_RATE_EN: ${{ inputs.rate_en }}
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}

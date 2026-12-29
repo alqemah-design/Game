@@ -1,11 +1,11 @@
 /** Text-to-speech providers used by generate-voices.mjs and voice-samples.mjs. Each returns MP3 bytes. */
-export async function google(say, name) {
+export async function google(say, name, rate) {
   const key = process.env.GOOGLE_TTS_API_KEY;
   if (!key) throw new Error('GOOGLE_TTS_API_KEY is not set');
   const body = {
     input: { text: say },
     voice: { languageCode: name.split('-').slice(0, 2).join('-'), name },
-    audioConfig: { audioEncoding: 'MP3', ...(process.env.VOICE_RATE ? { speakingRate: Number(process.env.VOICE_RATE) } : {}) },
+    audioConfig: { audioEncoding: 'MP3', ...(rate ? { speakingRate: Number(rate) } : {}) },
   };
   const res = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key }, body: JSON.stringify(body),
@@ -15,12 +15,12 @@ export async function google(say, name) {
 }
 
 const xml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export async function azure(say, name) {
+export async function azure(say, name, rate) {
   const key = process.env.AZURE_SPEECH_KEY;
   if (!key) throw new Error('AZURE_SPEECH_KEY is not set');
   const region = process.env.AZURE_SPEECH_REGION || 'westeurope';
-  const rate = process.env.VOICE_RATE ? `${Math.round((Number(process.env.VOICE_RATE) - 1) * 100)}%` : '0%';
-  const ssml = `<speak version="1.0" xml:lang="${name.slice(0, 5)}"><voice name="${name}"><prosody rate="${rate}">${xml(say)}</prosody></voice></speak>`;
+  const pct = rate ? `${Math.round((Number(rate) - 1) * 100)}%` : '0%';
+  const ssml = `<speak version="1.0" xml:lang="${name.slice(0, 5)}"><voice name="${name}"><prosody rate="${pct}">${xml(say)}</prosody></voice></speak>`;
   const res = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST',
     headers: { 'Ocp-Apim-Subscription-Key': key, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'voice-generator' },

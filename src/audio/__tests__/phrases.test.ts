@@ -35,6 +35,16 @@ describe('spoken phrases', () => {
   });
 });
 
+describe('pronunciation fixes', () => {
+  it('adds vowel marks to known words inside sentences, whole words only', () => {
+    expect(spokenText('ar', 'اسحب كل شكل بإصبعك وأفلته فوق مكانه المرسوم بخط منقط.'))
+      .toBe('اسحب كل شكل بإصبعك وأَفْلِتْهُ فوق مكانه المرسوم بخط مُنَقَّط.');
+    expect(spokenText('ar', 'منقطة')).toBe('منقطة');
+    expect(spokenText('en', 'drop it')).toBe('drop it');
+    expect(spokenText('ar', 'باء')).toBe('بَاء');
+  });
+});
+
 describe('device voice choice', () => {
   const v = (identifier: string, language: string, quality = 'Default', name = identifier) => ({ identifier, language, quality, name });
   it('prefers an enhanced voice in the main region', () => {

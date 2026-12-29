@@ -109,7 +109,7 @@ export const en: Shape<Dict> = {
     tipFill: 'Pick a colour, then touch part of the picture',
     tipBrush: 'Draw with your finger',
     tipSticker: 'Touch the picture to place a sticker',
-    pages: { cat: 'Cat', sun: 'Sun', car: 'Car', fish: 'Fish', butterfly: 'Butterfly', house: 'House', rocket: 'Rocket', flower: 'Flower', castle: 'Castle', dragon: 'Dragon' },
+    pages: { rainbow: 'Rainbow', iceCream: 'Ice cream', daisy: 'Daisy', strawberry: 'Strawberry', balloon: 'Hot-air balloon', whale: 'Whale', saturn: 'Saturn', sailboat: 'Sailboat', turtle: 'Turtle', mushroom: 'Mushroom house', dino: 'Dinosaur', dallah: 'Coffee pot', cat: 'Cat', sun: 'Sun', car: 'Car', fish: 'Fish', butterfly: 'Butterfly', house: 'House', rocket: 'Rocket', flower: 'Flower', castle: 'Castle', dragon: 'Dragon' },
   },
   rewards: {
     stickersTitle: 'My stickers 🏅',

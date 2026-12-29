@@ -109,7 +109,7 @@ export const ar = {
     tipFill: 'اختر لونًا ثم المس جزءًا من الرسمة',
     tipBrush: 'ارسم بإصبعك',
     tipSticker: 'المس الرسمة لتضع ملصقًا',
-    pages: { cat: 'قطة', sun: 'شمس', car: 'سيارة', fish: 'سمكة', butterfly: 'فراشة', house: 'بيت', rocket: 'صاروخ', flower: 'زهرة', castle: 'قلعة', dragon: 'تنين' },
+    pages: { rainbow: 'قوس قزح', iceCream: 'مثلجات', daisy: 'زهرة الأقحوان', strawberry: 'فراولة', balloon: 'منطاد', whale: 'حوت', saturn: 'زحل', sailboat: 'قارب شراعي', turtle: 'سلحفاة', mushroom: 'بيت الفطر', dino: 'ديناصور', dallah: 'دلّة', cat: 'قطة', sun: 'شمس', car: 'سيارة', fish: 'سمكة', butterfly: 'فراشة', house: 'بيت', rocket: 'صاروخ', flower: 'زهرة', castle: 'قلعة', dragon: 'تنين' },
   },
   rewards: {
     stickersTitle: 'ملصقاتي 🏅',

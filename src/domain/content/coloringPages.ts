@@ -1,15 +1,33 @@
+import { PACK_PAGES } from './coloringPack';
+
 /**
- * Colouring pages as vector regions (viewBox 0 0 300 300). Each region is tappable and fillable;
- * pages beyond the first three unlock through achievements (see rewards.ts).
+ * Colouring pages as vector regions. Each region is tappable and fillable.
+ * The drawn pages (PACK_PAGES) come first and are open to everyone; the simple shapes after them
+ * (viewBox 0 0 300 300) start with three open and unlock the rest through achievements (rewards.ts).
  */
 export type Region = { id: string; d: string };
-export type ColoringPage = { id: string; emoji: string; regions: Region[] };
+export type ColoringPage = {
+  id: string;
+  emoji: string;
+  regions: Region[];
+  /** Picture for the page card (drawn pages). */
+  art?: number;
+  /** [x, y, width, height]; 0 0 300 300 when missing. */
+  viewBox?: [number, number, number, number];
+  /** Dark line art drawn over the regions (drawn pages); regions then have no stroke of their own. */
+  outline?: string;
+  /** Regions with holes use the even-odd fill rule. */
+  evenOdd?: boolean;
+};
+
+export const DEFAULT_VIEWBOX: [number, number, number, number] = [0, 0, 300, 300];
+export const viewBoxOf = (p: ColoringPage) => p.viewBox ?? DEFAULT_VIEWBOX;
 
 const circle = (cx: number, cy: number, r: number) => `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
 const ellipse = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0 Z`;
 const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y} h${w} v${h} h${-w} Z`;
 
-export const COLORING_PAGES: readonly ColoringPage[] = [
+const SHAPE_PAGES: readonly ColoringPage[] = [
   {
     id: 'cat', emoji: '🐱',
     regions: [
@@ -134,4 +152,5 @@ export const COLORING_PAGES: readonly ColoringPage[] = [
   },
 ];
 
+export const COLORING_PAGES: readonly ColoringPage[] = [...PACK_PAGES, ...SHAPE_PAGES];
 export const PAGE_BY_ID = Object.fromEntries(COLORING_PAGES.map((p) => [p.id, p]));

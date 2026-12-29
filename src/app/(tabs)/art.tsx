@@ -1,4 +1,4 @@
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/Text';
 import { router } from 'expo-router';
 import { COLORING_PAGES } from '@/domain/content/coloringPages';
@@ -36,7 +36,7 @@ export default function Art() {
               <Pressy key={page.id} disabled={!open} accessibilityLabel={open ? tr(`art.pages.${page.id}` as TKey) : tr('art.locked', { how: how ? tr(`achievements.${how.id}.desc` as TKey) : '' })}
                 onPress={() => router.push({ pathname: '/coloring/[page]', params: { page: page.id } })}
                 style={[styles.page, raised(t, open ? t.card : t.cardAlt), { opacity: open ? 1 : 0.7 }]}>
-                <Text style={{ fontSize: 48 }}>{open ? page.emoji : '🔒'}</Text>
+                {open && page.art ? <Image source={page.art} style={{ width: 76, height: 76 }} /> : <Text style={{ fontSize: 48 }}>{open ? page.emoji : '🔒'}</Text>}
                 <Text style={[font.small, { color: t.text }]}>{tr(`art.pages.${page.id}` as TKey)}</Text>
                 {!open && how && <Text style={[font.small, { color: t.textMuted, fontSize: 11, textAlign: 'center' }]}>{tr(`achievements.${how.id}.desc` as TKey)}</Text>}
               </Pressy>

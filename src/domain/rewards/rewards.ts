@@ -1,3 +1,4 @@
+import { PACK_PAGES } from '../content/coloringPack';
 /** Sticker thresholds and achievements. Pure: given a progress snapshot, what is earned. */
 /** Sticker and achievement names live in the i18n dictionaries (stickers.s<points>, achievements.<id>). */
 export type Sticker = { points: number; emoji: string };
@@ -64,7 +65,7 @@ export const nextSticker = (points: number) => STICKERS.find((s) => points < s.p
 export const newAchievements = (p: ProgressSnapshot, already: readonly string[]) =>
   ACHIEVEMENTS.filter((a) => !already.includes(a.id) && a.test(p));
 
-export const BASE_COLORING_PAGES = ['cat', 'sun', 'car'];
+export const BASE_COLORING_PAGES = [...PACK_PAGES.map((p) => p.id), 'cat', 'sun', 'car'];
 export function unlockedColoringPages(achievementIds: readonly string[]) {
   const extra = ACHIEVEMENTS.filter((a) => achievementIds.includes(a.id) && a.unlocks?.kind === 'coloringPage').map((a) => a.unlocks!.id);
   return [...BASE_COLORING_PAGES, ...extra];

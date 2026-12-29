@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { Text } from '@/ui/components/Text';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { goBack } from '@/ui/nav';
@@ -36,7 +36,8 @@ export default function ColoringScreen() {
         <Pressy onPress={goBack} accessibilityLabel={tr('common.back')} style={[{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }, raised(t)]}>
           <Text style={{ fontSize: 26, color: t.text }}>{backArrow}</Text>
         </Pressy>
-        <Text style={[font.h2, { color: t.text }]}>{page.emoji} {tr(`art.pages.${page.id}` as TKey)}</Text>
+        {page.art && <Image source={page.art} style={{ width: 44, height: 44 }} />}
+        <Text style={[font.h2, { color: t.text }]}>{page.emoji ? `${page.emoji} ` : ''}{tr(`art.pages.${page.id}` as TKey)}</Text>
       </View>
       <View style={{ flex: 1, paddingHorizontal: 12 }}>
         <ColoringCanvas page={page} initial={initial} onSave={(art) => {

@@ -31,9 +31,9 @@ const greetingKey = (hour: number) => (hour < 12 ? 'home.morning' : hour < 18 ? 
 
 const openGame = (id: GameId) => router.push(id === 'coloring' ? '/art' : { pathname: '/game/[id]', params: { id } });
 
-/** The play triangle used on the kit's buttons (points left in Arabic, right in English). */
+/** The play triangle used on the kit's buttons (a media symbol: it points right in both languages). */
 function PlayMark({ color, size = 9 }: { color: string; size?: number }) {
-  return <View style={{ width: 0, height: 0, borderTopWidth: size * 0.8, borderBottomWidth: size * 0.8, borderStartWidth: size * 1.2, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderStartColor: color }} />;
+  return <View style={{ width: 0, height: 0, borderTopWidth: size * 0.8, borderBottomWidth: size * 0.8, borderLeftWidth: size * 1.2, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: color }} />;
 }
 
 /** Game of the day: the big purple card with its 3D picture. */
@@ -45,7 +45,7 @@ function DailyCard({ game, onPress }: { game: GameMeta; onPress: () => void }) {
       <Gradient from="#8459EF" to="#6332C9" />
       <View pointerEvents="none" style={styles.promoGlow} />
       <Image source={UI_ART.star} style={[styles.spark, { top: 14, start: '46%' }]} />
-      <Image source={UI_ART.star} style={[styles.spark, { width: 16, height: 16, bottom: 26, end: 10 }]} />
+      <Image source={UI_ART.star} style={[styles.spark, { width: 16, height: 16, top: 12, end: 14 }]} />
       <View style={styles.promoText}>
         <View style={styles.goldChip}><Text style={styles.goldChipText}>{tr('home.gameOfDay')}</Text></View>
         <Text style={styles.promoTitle} numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
@@ -72,7 +72,7 @@ function ResumeCard({ game, level, onPress }: { game: GameMeta; level: number; o
         <Text style={[styles.boxTitle, { color: t.text }]} numberOfLines={1}>{title}</Text>
         <Text style={[styles.boxSub, { color: t.textMuted }]}>{tr('common.level', { level })}</Text>
       </View>
-      <View style={[styles.purpleButton, { backgroundColor: t.primary, borderBottomColor: t.brandEdge }]}>
+      <View style={[styles.purpleButton, { backgroundColor: '#713CDA', borderBottomColor: '#4E27A2' }]}>
         <PlayMark color="#FFF" size={7} />
         <Text style={styles.purpleButtonText}>{tr('home.continue')}</Text>
       </View>
@@ -101,7 +101,7 @@ function GameCard({ game, level, locked, onPress }: { game: GameMeta; level: num
   return (
     <Pressy onPress={onPress}
       accessibilityLabel={locked ? tr('premium.lockedLabel', { title }) : tr('home.cardLabel', { title, level })}
-      style={[styles.card, { borderBottomColor: tone.edge }, locked && styles.lockedCard]}>
+      style={[styles.card, { backgroundColor: tone.shade, borderBottomColor: tone.edge }, locked && styles.lockedCard]}>
       <Gradient from={tone.light} to={tone.shade} />
       <View pointerEvents="none" style={styles.cardShine} />
       <Image source={GAME_ART[game.id]} style={styles.cardArt} resizeMode="contain" />
@@ -219,17 +219,17 @@ const styles = StyleSheet.create({
   alertDot: { position: 'absolute', top: 0, end: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: '#EF4444', borderWidth: 2, borderColor: '#FFF' },
 
   promo: {
-    height: 156, borderRadius: 34, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18,
+    minHeight: 168, paddingVertical: 14, backgroundColor: '#7347DF', borderRadius: 34, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18,
     borderBottomWidth: 5, borderBottomColor: '#4E27A2',
     shadowColor: '#693913', shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 4,
   },
   promoGlow: { position: 'absolute', width: 220, height: 160, borderRadius: 110, backgroundColor: 'rgba(164,135,255,0.45)', top: -70, end: -60 },
   promoText: { flex: 1, alignItems: 'flex-start', gap: 2 },
-  promoArt: { width: '40%', height: '92%' },
+  promoArt: { width: '38%', aspectRatio: 1, maxHeight: 150 },
   spark: { position: 'absolute', width: 22, height: 22 },
-  goldChip: { backgroundColor: '#FFD94A', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 2, borderBottomWidth: 2, borderBottomColor: '#DD8905' },
+  goldChip: { marginBottom: 2, backgroundColor: '#FFD94A', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 2, borderBottomWidth: 2, borderBottomColor: '#DD8905' },
   goldChipText: { color: INK, fontSize: 14, fontWeight: '800' },
-  promoTitle: { color: '#FFF', fontSize: 28, fontWeight: '800', textShadowColor: 'rgba(58,24,152,0.35)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 },
+  promoTitle: { color: '#FFF', fontSize: 28, lineHeight: 40, fontWeight: '800', textShadowColor: 'rgba(58,24,152,0.35)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 },
   promoSub: { color: '#FFF8DE', fontSize: 15, fontWeight: '700', marginBottom: 6 },
   goldButton: {
     flexDirection: 'row', alignItems: 'center', gap: 9, alignSelf: 'stretch', justifyContent: 'center', minHeight: 42, borderRadius: radius.pill,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   stickersTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 },
   nextRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   meter: { height: 12, borderRadius: 6, backgroundColor: '#FCDFB8', marginTop: 8, overflow: 'hidden' },
-  meterFill: { height: '100%', borderRadius: 6, overflow: 'hidden' },
+  meterFill: { height: '100%', borderRadius: 6, overflow: 'hidden', backgroundColor: '#FFB31A' },
 
   age: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 20, marginBottom: 12 },
   ageTitle: { fontSize: 24, fontWeight: '800' },
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   cardArt: { width: '80%', height: 88 },
   cardTitle: { fontSize: 18, lineHeight: 26, fontWeight: '800', color: INK, textAlign: 'center', marginTop: 4 },
   cardSub: { fontSize: 13, fontWeight: '600', color: '#514469', textAlign: 'center' },
-  levelPill: { backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: radius.pill, paddingHorizontal: 13, paddingVertical: 1, marginTop: 5 },
+  levelPill: { backgroundColor: 'rgba(255,255,255,0.65)', borderRadius: radius.pill, paddingHorizontal: 13, paddingVertical: 1, marginTop: 5 },
   levelText: { fontSize: 13, fontWeight: '800', color: '#524671' },
   lockedCard: { opacity: 0.65 },
   lockBadge: { position: 'absolute', top: 10, end: 10, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },

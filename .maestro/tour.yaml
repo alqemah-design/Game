@@ -10,8 +10,11 @@ appId: com.alqemah.kidsbrain
 - takeScreenshot: shots/00-welcome
 - tapOn: "اكتب اسمك هنا"
 - inputText: "Sara"
-- hideKeyboard
-- tapOn: "هيا نلعب!"
+# "Done" on the keyboard starts the game (the keyboard cannot be hidden otherwise on iOS).
+- pressKey: Enter
+- tapOn:
+    text: "هيا نلعب!"
+    optional: true
 - extendedWaitUntil:
     visible: ".*ملصقاتي.*"
     timeout: 30000

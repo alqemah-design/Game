@@ -9,7 +9,7 @@ import type { Rng } from '@/domain/rng';
 import { speak, useArabicVoice } from '@/audio/speech';
 import type { GameApi } from './GameShell';
 import { Pressy } from './Pressy';
-import { DndArea, Draggable, DropZone, useIsDragging, useZoneHover } from '../dnd/dnd';
+import { DndArea, Draggable, DropZone, useIsDragging, useIsDraggingItem, useZoneHover } from '../dnd/dnd';
 import { useI18n } from '@/i18n';
 import { radius, raised, TOUCH, useTheme } from '../theme/theme';
 
@@ -141,10 +141,11 @@ export function OptionTile({ state, children, onPress, width, height, label, dra
   const anim = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scale: pulse.value }] }));
   const bg = state === 'correct' ? t.successBg : state === 'hint' ? t.hintBg : t.card;
   const edge = state === 'correct' ? t.success : state === 'hint' ? t.hint : t.edge;
+  const lifted = useIsDraggingItem(drag?.id ?? '');
   const tileStyle = [styles.tile, raised(t, bg, edge), state !== 'idle' && { borderColor: edge }, { minHeight: Math.max(height, TOUCH) }];
   if (drag) {
     return (
-      <Animated.View style={[{ width, minHeight: Math.max(height, TOUCH) }, anim, state === 'wrong' && { opacity: 0.35 }]}>
+      <Animated.View style={[{ width, minHeight: Math.max(height, TOUCH) }, anim, state === 'wrong' && { opacity: 0.35 }, lifted && { zIndex: 100, elevation: 100 }]}>
         <Draggable id={drag.id} onDrop={drag.onDrop} onPlaced={drag.onPlaced} onSelect={onPress} disabled={state === 'wrong' || state === 'correct'}
           accessibilityLabel={label} style={[{ flex: 1 }, state === 'correct' && { opacity: 0.4 }]}>
           <View style={tileStyle}>{children}</View>

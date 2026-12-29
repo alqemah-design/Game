@@ -51,6 +51,11 @@ export function useZoneHover(id: string) {
   return useDnd().hover === id;
 }
 
+/** True while this item is being dragged (lets a wrapper lift itself above its siblings). */
+export function useIsDraggingItem(id: string) {
+  return useContext(DndCtx)?.dragging === id;
+}
+
 /** True while any item of this board is being dragged. */
 export function useIsDragging() {
   return useDnd().dragging !== null;

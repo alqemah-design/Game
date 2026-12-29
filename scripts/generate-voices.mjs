@@ -8,6 +8,8 @@
  * Providers (pick with VOICE_PROVIDER, default google):
  *   google      – Google Cloud Text-to-Speech. Needs GOOGLE_TTS_API_KEY.
  *                 Voices: VOICE_AR (default ar-XA-Chirp3-HD-Leda), VOICE_EN (default en-US-Chirp3-HD-Leda).
+ *   azure       – Microsoft Azure Speech. Needs AZURE_SPEECH_KEY (+ AZURE_SPEECH_REGION, default westeurope).
+ *                 Voices: VOICE_AR (default ar-SA-ZariyahNeural), VOICE_EN (default en-US-AnaNeural).
  *   elevenlabs  – ElevenLabs. Needs ELEVENLABS_API_KEY and ELEVEN_VOICE_ID (one voice for both languages).
  *
  * Clips are named by a hash of (provider, voice, words), so changing the voice or a sentence
@@ -16,6 +18,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { azure, elevenlabs, google } from './tts-providers.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT_DIR = join(ROOT, 'assets/voice');
@@ -25,38 +28,12 @@ const phrases = JSON.parse(readFileSync(process.argv[2] || 'phrases.json', 'utf8
 
 const voices = {
   google: { ar: process.env.VOICE_AR || 'ar-XA-Chirp3-HD-Leda', en: process.env.VOICE_EN || 'en-US-Chirp3-HD-Leda' },
+  azure: { ar: process.env.VOICE_AR || 'ar-SA-ZariyahNeural', en: process.env.VOICE_EN || 'en-US-AnaNeural' },
   elevenlabs: { ar: process.env.ELEVEN_VOICE_ID, en: process.env.ELEVEN_VOICE_ID },
 }[provider];
 if (!voices) throw new Error(`Unknown VOICE_PROVIDER "${provider}"`);
 
-async function google(say, lang) {
-  const key = process.env.GOOGLE_TTS_API_KEY;
-  if (!key) throw new Error('GOOGLE_TTS_API_KEY is not set');
-  const name = voices[lang];
-  const body = {
-    input: { text: say },
-    voice: { languageCode: name.split('-').slice(0, 2).join('-'), name },
-    audioConfig: { audioEncoding: 'MP3', ...(process.env.VOICE_RATE ? { speakingRate: Number(process.env.VOICE_RATE) } : {}) },
-  };
-  const res = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key }, body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`Google TTS ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return Buffer.from((await res.json()).audioContent, 'base64');
-}
-
-async function elevenlabs(say) {
-  const key = process.env.ELEVENLABS_API_KEY;
-  if (!key || !voices.ar) throw new Error('ELEVENLABS_API_KEY and ELEVEN_VOICE_ID must be set');
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voices.ar}?output_format=mp3_44100_64`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
-    body: JSON.stringify({ text: say, model_id: process.env.ELEVEN_MODEL || 'eleven_multilingual_v2' }),
-  });
-  if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return Buffer.from(await res.arrayBuffer());
-}
-
-const synth = provider === 'google' ? google : elevenlabs;
+const synth = (say, lang) => ({ google, azure, elevenlabs })[provider](say, voices[lang]);
 const fileOf = (p) => `${p.lang}/${createHash('sha1').update(`${provider}|${voices[p.lang]}|${p.say}`).digest('hex').slice(0, 12)}.mp3`;
 
 let made = 0, kept = 0;

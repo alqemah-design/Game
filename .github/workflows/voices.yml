@@ -6,14 +6,18 @@ name: Voices
 on:
   workflow_dispatch:
     inputs:
+      samples:
+        description: 'Only record a short comparison of voices (docs/voice-samples)'
+        type: boolean
+        default: false
       provider:
-        description: 'google or elevenlabs'
+        description: 'google, azure or elevenlabs'
         default: 'google'
       voice_ar:
-        description: 'Google Arabic voice (empty = ar-XA-Chirp3-HD-Leda)'
+        description: 'Arabic voice (empty = provider default)'
         default: ''
       voice_en:
-        description: 'Google English voice (empty = en-US-Chirp3-HD-Leda)'
+        description: 'English voice (empty = provider default)'
         default: ''
       rate:
         description: 'Speaking rate, e.g. 0.9 (empty = normal)'
@@ -39,23 +43,32 @@ jobs:
       - run: npm ci
       - name: List what the app says
         run: PHRASES_OUT=phrases.json npx jest src/audio
+      - name: Record voice samples for comparison
+        if: inputs.samples
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: node scripts/voice-samples.mjs
       - name: Record new phrases
+        if: ${{ !inputs.samples }}
         env:
           VOICE_PROVIDER: ${{ inputs.provider }}
           VOICE_AR: ${{ inputs.voice_ar }}
           VOICE_EN: ${{ inputs.voice_en }}
           VOICE_RATE: ${{ inputs.rate }}
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVEN_VOICE_ID: ${{ secrets.ELEVEN_VOICE_ID }}
         run: node scripts/generate-voices.mjs phrases.json
       - name: Check the app still builds with the clips
+        if: ${{ !inputs.samples }}
         run: npx tsc --noEmit && npx jest src/audio
       - name: Commit the clips
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/voice src/audio/voiceClips.ts
+          git add assets/voice src/audio/voiceClips.ts docs/voice-samples
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Record app voice clips (${{ inputs.provider }})"
+          git commit -m "${{ inputs.samples && 'Record voice samples for comparison' || format('Record app voice clips ({0})', inputs.provider) }}"
           git push

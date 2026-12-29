@@ -126,6 +126,7 @@ src/
   - `purchaseMode: "test"` في `app.json` هو الافتراضي (الويب ونسخة أندرويد التجريبية): الشراء يفتح دون دفع.
   - نسخة المتجر تُبنى بـ `PURCHASE_MODE=store`، كما يفعل مسار TestFlight في `.github/workflows/ios.yml`.
   - خطوات App Store Connect والأسرار المطلوبة في [`docs/APP-STORE.md`](docs/APP-STORE.md).
+  - الأصوات الطبيعية المسجّلة (مفتاح Google TTS وتشغيل Voices) في [`docs/VOICES.md`](docs/VOICES.md).
 - **الكود:** القواعد في `src/domain/monetization.ts` (مع اختبارات)، والحالة في `src/data/monetizationStore.ts`، وشاشة الاشتراك في `src/app/paywall.tsx`.
 
 ## الألعاب

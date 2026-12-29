@@ -1,14 +1,15 @@
 import { StyleSheet, Text as RNText, type TextProps } from 'react-native';
 
 /**
- * App-wide text in Tajawal, a clear Arabic + Latin typeface (SIL Open Font License) that keeps letter
- * shapes identical on every device. Android needs one family per weight, so the weight picks the file.
+ * App-wide text in Baloo Bhaijaan 2, a rounded, child-friendly Arabic + Latin typeface (SIL Open Font
+ * License) that keeps letter shapes identical on every device. Android needs one family per weight,
+ * so the weight picks the file.
  */
 const FAMILY: Record<string, string> = {
-  '100': 'Tajawal_300Light', '200': 'Tajawal_300Light', '300': 'Tajawal_300Light',
-  '400': 'Tajawal_400Regular', normal: 'Tajawal_400Regular',
-  '500': 'Tajawal_500Medium', '600': 'Tajawal_700Bold', '700': 'Tajawal_700Bold', bold: 'Tajawal_700Bold',
-  '800': 'Tajawal_800ExtraBold', '900': 'Tajawal_900Black',
+  '100': 'BalooBhaijaan2_400Regular', '200': 'BalooBhaijaan2_400Regular', '300': 'BalooBhaijaan2_400Regular',
+  '400': 'BalooBhaijaan2_400Regular', normal: 'BalooBhaijaan2_400Regular',
+  '500': 'BalooBhaijaan2_500Medium', '600': 'BalooBhaijaan2_600SemiBold', '700': 'BalooBhaijaan2_700Bold', bold: 'BalooBhaijaan2_700Bold',
+  '800': 'BalooBhaijaan2_800ExtraBold', '900': 'BalooBhaijaan2_800ExtraBold',
 };
 
 export const fontFor = (weight?: string | number) => FAMILY[String(weight ?? '400')] ?? FAMILY['400'];

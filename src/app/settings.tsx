@@ -287,5 +287,5 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.pill, minHeight: 44, justifyContent: 'center' },
   letter: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   child: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: radius.md, marginBottom: 6 },
-  input: { fontFamily: 'Tajawal_700Bold', flex: 1, minWidth: 0, borderWidth: 2, borderRadius: radius.pill, paddingHorizontal: 16, height: 48, fontSize: 18 },
+  input: { fontFamily: 'BalooBhaijaan2_700Bold', flex: 1, minWidth: 0, borderWidth: 2, borderRadius: radius.pill, paddingHorizontal: 16, height: 48, fontSize: 18 },
 });

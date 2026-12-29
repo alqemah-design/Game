@@ -9,6 +9,8 @@ import { useAccess } from '@/ui/useAccess';
 import { LockedScreen } from '@/ui/components/Locked';
 import { ArtThumb } from '@/ui/coloring/ArtThumb';
 import { Pressy } from '@/ui/components/Pressy';
+import { ScreenTitle } from '@/ui/components/ScreenTitle';
+import { UI_ART } from '@/ui/theme/art';
 import { Screen } from '@/ui/components/Screen';
 import { font, radius, raised, useTheme } from '@/ui/theme/theme';
 
@@ -24,7 +26,7 @@ export default function Art() {
   return (
     <Screen scenery="#F9A8D4">
       <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <Text style={[font.title, { color: t.text }]}>{tr('art.title')}</Text>
+        <ScreenTitle art={UI_ART.palette}>{tr('art.title')}</ScreenTitle>
         <Text style={[font.body, { color: t.textMuted, marginVertical: 8 }]}>{tr('art.choosePage')}</Text>
         <View style={styles.grid}>
           {COLORING_PAGES.map((page) => {

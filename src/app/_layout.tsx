@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useFonts, Tajawal_300Light, Tajawal_400Regular, Tajawal_500Medium, Tajawal_700Bold, Tajawal_800ExtraBold, Tajawal_900Black } from '@expo-google-fonts/tajawal';
+import { useFonts, BalooBhaijaan2_400Regular, BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold, BalooBhaijaan2_700Bold, BalooBhaijaan2_800ExtraBold } from '@expo-google-fonts/baloo-bhaijaan-2';
 import { StatusBar } from 'expo-status-bar';
 import { LocaleProvider, Stack, SplashScreen } from 'expo-router';
 import { useI18n } from '@/i18n';
@@ -18,7 +18,7 @@ export default function RootLayout() {
   const t = useTheme();
   const { dir } = useI18n();
   // Fonts ship inside the app (no network); keep the splash screen until they are ready.
-  const [fontsLoaded, fontError] = useFonts({ Tajawal_300Light, Tajawal_400Regular, Tajawal_500Medium, Tajawal_700Bold, Tajawal_800ExtraBold, Tajawal_900Black });
+  const [fontsLoaded, fontError] = useFonts({ BalooBhaijaan2_400Regular, BalooBhaijaan2_500Medium, BalooBhaijaan2_600SemiBold, BalooBhaijaan2_700Bold, BalooBhaijaan2_800ExtraBold });
   const ready = fontsLoaded || !!fontError;
   useEffect(() => {
     initAudio();

@@ -1,23 +1,22 @@
-import { AVATAR_OPTIONS, DEFAULT_AVATARS, normalizeAvatar, optionsFor, withKind, type AvatarPart } from '../rewards/avatar';
+import { AVATAR_PICS, DEFAULT_AVATAR, normalizeAvatar } from '../rewards/avatar';
 
 describe('avatar', () => {
-  it('converts avatars saved by the earlier version (body shapes)', () => {
-    expect(normalizeAvatar({ body: 'robot', hair: 'short', outfit: 'tshirt', skin: '#5C3A1E' })).toMatchObject({ kind: 'boy', hair: 'short', skin: '#5C3A1E' });
-    expect(normalizeAvatar({ body: 'bear', hair: 'long', outfit: 'dress' })).toMatchObject({ kind: 'girl', hair: 'long', outfit: 'dress' });
-    expect(normalizeAvatar(null)).toEqual(DEFAULT_AVATARS.boy);
-    expect(normalizeAvatar({ kind: 'boy', hair: 'nonsense' }).hair).toBe('short');
+  it('keeps a valid picture', () => {
+    for (const pic of AVATAR_PICS) expect(normalizeAvatar({ pic })).toEqual({ pic });
   });
 
-  it('switching kind keeps colours and replaces parts that do not fit', () => {
-    const boy = { ...DEFAULT_AVATARS.boy, outfit: 'thobe', accessory: 'cap', outfitColor: '#22C55E' };
-    const girl = withKind(boy, 'girl');
-    expect(girl).toMatchObject({ kind: 'girl', hair: 'long', outfit: 'dress', accessory: 'none', outfitColor: '#22C55E' });
-    expect(withKind({ ...girl, hair: 'curly' }, 'boy').hair).toBe('curly'); // shared style stays
+  it('converts avatars drawn by earlier versions to the closest picture', () => {
+    expect(normalizeAvatar({ kind: 'girl', hair: 'hijab', outfit: 'dress' })).toEqual({ pic: 'a7' });
+    expect(normalizeAvatar({ kind: 'girl', hair: 'long' })).toEqual({ pic: 'a1' });
+    expect(normalizeAvatar({ body: 'bear', hair: 'long', outfit: 'dress' })).toEqual({ pic: 'a1' });
+    expect(normalizeAvatar({ kind: 'boy', outfit: 'thobe' })).toEqual({ pic: 'a4' });
+    expect(normalizeAvatar({ kind: 'boy', accessory: 'glasses' })).toEqual({ pic: 'a6' });
+    expect(normalizeAvatar({ kind: 'boy', accessory: 'cap' })).toEqual({ pic: 'a8' });
+    expect(normalizeAvatar({ body: 'robot', hair: 'short' })).toEqual(DEFAULT_AVATAR);
   });
 
-  it('each kind has a free option for every part', () => {
-    for (const kind of ['boy', 'girl'] as const)
-      for (const part of Object.keys(AVATAR_OPTIONS) as AvatarPart[])
-        expect(optionsFor(part, kind).some((o) => o.minPoints === 0)).toBe(true);
+  it('repairs damaged data', () => {
+    expect(normalizeAvatar(null)).toEqual(DEFAULT_AVATAR);
+    expect(normalizeAvatar({ pic: 'a99' })).toEqual(DEFAULT_AVATAR);
   });
 });

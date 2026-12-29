@@ -5,6 +5,8 @@ import { GAMES, SKILLS } from '@/domain/games/catalog';
 import { useI18n } from '@/i18n';
 import { dayKey } from '@/domain/progress';
 import { useActiveProfile } from '@/data/progressStore';
+import { ScreenTitle } from '@/ui/components/ScreenTitle';
+import { UI_ART } from '@/ui/theme/art';
 import { Screen } from '@/ui/components/Screen';
 import { font, radius, raised, useTheme } from '@/ui/theme/theme';
 import { Owl } from '@/ui/components/Owl';
@@ -30,7 +32,7 @@ export default function Stats() {
   return (
     <Screen scenery="#93C5FD">
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-        <Text style={[font.title, { color: t.text }]}>{tr('stats.title')}</Text>
+        <ScreenTitle art={UI_ART.trophy}>{tr('stats.title')}</ScreenTitle>
         {played.length === 0 && (
           <View style={[styles.card, raised(t), { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
             <Owl size={90} mood="wave" />

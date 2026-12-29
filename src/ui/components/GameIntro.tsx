@@ -1,6 +1,7 @@
 import { useEnter } from '@/ui/motion';
 import { useEffect } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Image, Modal, StyleSheet, View } from 'react-native';
+import { GAME_ART, GAME_TONE, TONES } from '../theme/art';
 import { Text } from '@/ui/components/Text';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import type { GameMeta } from '@/domain/games/catalog';
@@ -27,8 +28,8 @@ export function GameIntro({ visible, meta, onClose }: { visible: boolean; meta: 
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={[styles.backdrop, { backgroundColor: t.overlay }]}>
         <Animated.View entering={ZoomIn.springify().damping(12)} style={[styles.card, { backgroundColor: t.card }]}>
-          <View style={[styles.gameBadge, { backgroundColor: meta.color }]}>
-            <Text style={styles.gameEmoji}>{meta.emoji}</Text>
+          <View style={[styles.gameBadge, { backgroundColor: TONES[GAME_TONE[meta.id]].shade, borderBottomColor: TONES[GAME_TONE[meta.id]].edge }]}>
+            <Image source={GAME_ART[meta.id]} style={styles.gameArt} />
             <Text style={styles.gameTitle}>{tr(`games.${meta.id}.title`)}</Text>
           </View>
           <View style={styles.row}>
@@ -51,9 +52,9 @@ export function GameIntro({ visible, meta, onClose }: { visible: boolean; meta: 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
   card: { width: '100%', maxWidth: 440, borderRadius: radius.lg, padding: 20 },
-  gameBadge: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'center', borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 6 },
-  gameEmoji: { fontSize: 24, color: '#FFF', fontWeight: '900' },
-  gameTitle: { fontSize: 18, color: '#FFF', fontWeight: '800' },
+  gameBadge: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', borderRadius: radius.pill, paddingStart: 8, paddingEnd: 18, paddingVertical: 4, borderBottomWidth: 4 },
+  gameArt: { width: 44, height: 44 },
+  gameTitle: { fontSize: 19, color: '#292056', fontWeight: '800' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
   bubble: { flex: 1, borderRadius: radius.md, padding: 14 },
   tail: { position: 'absolute', bottom: 18, start: -12, width: 0, height: 0, borderTopWidth: 12, borderStartWidth: 14, borderStartColor: 'transparent', transform: [{ rotate: '90deg' }] },

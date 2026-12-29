@@ -1,24 +1,30 @@
 import { useColorScheme } from 'react-native';
 import { useProgress } from '@/data/progressStore';
 
+/** Colours of the Kids UI Kit: warm paper, deep ink, purple brand, gold highlights. */
 const light = {
-  bg: '#FFF8E7',
+  bg: '#FFF9F0',
   card: '#FFFFFF',
-  cardAlt: '#FFF1CC',
-  text: '#2B2140',
-  textMuted: '#6B6385',
-  primary: '#7C3AED',
+  cardAlt: '#FFF1DC',
+  text: '#292056',
+  textMuted: '#685D88',
+  primary: '#713CDA',
   primaryText: '#FFFFFF',
+  /** Pale brand tint (selected tab, chosen character, small pills). */
+  brandSoft: '#F0E4FF',
+  /** Darker brand edge under purple buttons and cards. */
+  brandEdge: '#4E27A2',
+  gold: '#FFBD18',
   success: '#22C55E',
   successBg: '#DCFCE7',
   hint: '#F59E0B',
   hintBg: '#FEF3C7',
   soft: '#FDE2E2',
-  border: '#EADFC8',
+  border: '#F3E7D8',
   overlay: 'rgba(30,20,50,0.55)',
   shadow: '#000000',
   /** Darker lower edge that makes tiles look raised. */
-  edge: '#E2CFA8',
+  edge: '#EBDCCD',
 };
 
 const dark: typeof light = {
@@ -29,6 +35,9 @@ const dark: typeof light = {
   textMuted: '#B4AED0',
   primary: '#A78BFA',
   primaryText: '#1B1B2F',
+  brandSoft: '#3A2D63',
+  brandEdge: '#5B3FB0',
+  gold: '#FFC93C',
   success: '#4ADE80',
   successBg: '#14532D',
   hint: '#FBBF24',
@@ -49,7 +58,7 @@ export function useTheme(): Theme & { dark: boolean } {
   return { ...(isDark ? dark : light), dark: isDark };
 }
 
-export const radius = { sm: 12, md: 20, lg: 28, pill: 999 };
+export const radius = { sm: 12, md: 20, lg: 29, pill: 999 };
 export const space = (n: number) => n * 4;
 /** Minimum touch target – bigger than the 48dp guideline because users are small children. */
 export const TOUCH = 64;
@@ -60,18 +69,18 @@ export const font = {
   small: { fontSize: 14, fontWeight: '600' as const },
 };
 
-/** A chunky, toy-like raised tile: light rim, thick darker bottom edge, soft drop shadow. */
-export function raised(t: Theme, bg: string = t.card, edge: string = t.edge) {
+/** A soft, toy-like raised tile: thin warm rim, darker bottom edge, gentle warm shadow. */
+export function raised(t: Theme & { dark?: boolean }, bg: string = t.card, edge: string = t.edge) {
   return {
     backgroundColor: bg,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.6)',
-    borderBottomWidth: 6,
+    borderWidth: 1,
+    borderColor: t.dark ? 'rgba(255,255,255,0.08)' : t.border,
+    borderBottomWidth: 5,
     borderBottomColor: edge,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    shadowColor: '#693913',
+    shadowOpacity: t.dark ? 0 : 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
   } as const;
 }

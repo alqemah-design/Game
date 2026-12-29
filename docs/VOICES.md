@@ -22,7 +22,23 @@
 
 لا ترسل المفتاح في المحادثة. ضعه في GitHub فقط.
 
-## التسجيل
+## (اختياري) مفتاح Microsoft Azure للمقارنة
+
+أصوات Azure السعودية (زارية وحامد) قوية جداً في العربية. للحصول على مفتاحها:
+
+1. افتح https://portal.azure.com ثم **Create a resource**، وابحث عن **Speech** واضغط **Create**.
+2. اختر:
+   - Region: **West Europe**
+   - Pricing tier: **Free F0** (مجانية، وتكفي التطبيق كاملاً)
+3. بعد الإنشاء افتح المورد، ثم **Keys and Endpoint**، وانسخ **KEY 1**.
+4. ضعه في أسرار GitHub باسم `AZURE_SPEECH_KEY`.
+
+## اختيار الصوت بالأذن
+
+افتح **Actions ← Voices ← Run workflow**، وفعّل خانة **samples** ثم شغّله.
+- تُسجَّل نحو ١٠ عبارات صعبة بكل صوت متاح: ٣ أصوات من Google، وصوتان من Azure إذا أضفت مفتاحه.
+- تجدها في المستودع داخل `docs/voice-samples`، فاستمع واختر.
+
 
 افتح **Actions ← Voices ← Run workflow**، أو اطلب من Claude تشغيله. سيقوم بما يلي:
 1. يجمع كل العبارات من `src/audio/phrases.ts`.
@@ -35,6 +51,7 @@
 - **الصوت الافتراضي:** `ar-XA-Chirp3-HD-Leda` للعربي و `en-US-Chirp3-HD-Leda` للإنجليزي، وهو صوت أنثوي شاب وواضح.
 - **لتغيير الصوت:** اكتب اسم صوت آخر في خانتي `voice_ar` و `voice_en` عند التشغيل، مثل `ar-XA-Chirp3-HD-Aoede` أو `ar-XA-Chirp3-HD-Charon` للصوت الذكوري.
 - **لإبطاء النطق قليلاً:** اكتب `0.9` في خانة `rate`.
+- **لاستخدام Azure:** اكتب `azure` في خانة `provider`، ويكون الصوت الافتراضي `ar-SA-ZariyahNeural`، أو `ar-SA-HamedNeural` للصوت الذكوري.
 - **بديل:** يمكن استخدام ElevenLabs بوضع `elevenlabs` في خانة `provider`، مع سرّين هما `ELEVENLABS_API_KEY` و `ELEVEN_VOICE_ID`.
 
 ## تصحيح نطق كلمة
